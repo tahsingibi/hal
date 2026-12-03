@@ -100,7 +100,8 @@ private struct AgentWorkingRow: View {
         let waiting = session.attention
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                ProviderGlyph(provider: session.provider)
+                LiveDot(color: waiting == nil ? .green : .orange)
+                    .frame(width: 14)
                 Text(session.project.isEmpty ? (session.provider == .claude ? "Claude Code" : "Codex") : session.project)
                     .font(.system(size: 12.5, weight: .semibold))
                     .lineLimit(1)
@@ -118,7 +119,7 @@ private struct AgentWorkingRow: View {
                     Text(AgentFormat.clock(now.timeIntervalSince(start)))
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(waiting == nil ? AgentFormat.tint(session.provider) : .orange)
+                        .foregroundStyle(waiting == nil ? Color.green : Color.orange)
                         .fixedSize()
                 }
             }
@@ -147,9 +148,12 @@ private struct AgentWorkingRow: View {
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(waiting == nil ? Color.primary.opacity(0.04) : Color.orange.opacity(0.12)))
+            .fill(waiting == nil ? Color.green.opacity(0.08) : Color.orange.opacity(0.12)))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .strokeBorder(waiting == nil ? Color.clear : Color.orange.opacity(0.45), lineWidth: 1))
+            .strokeBorder(waiting == nil ? Color.green.opacity(0.25) : Color.orange.opacity(0.45), lineWidth: 1))
+        .contentShape(Rectangle())
+        .onTapGesture { AgentSessionFocus.focus(session) }
+        .help(L("Oturumun penceresine git", "Go to the session’s window"))
     }
 
     /// Görevin başlığı · bu görevde yazılan token.
@@ -168,8 +172,8 @@ private struct AgentRecentRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            ProviderGlyph(provider: session.provider)
-                .opacity(0.7)
+            Circle().fill(Color.primary.opacity(0.25)).frame(width: 5, height: 5)
+                .frame(width: 14)
             Text(heading)
                 .font(.system(size: 11.5))
                 .lineLimit(1)
@@ -182,7 +186,10 @@ private struct AgentRecentRow: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
-        .help(Lf("%1$@ · son 7 günde %2$@ token", "%1$@ · %2$@ tokens in 7 days", heading, AgentFormat.tokens(session.tokens.fresh)))
+        .contentShape(Rectangle())
+        .onTapGesture { AgentSessionFocus.focus(session) }
+        .help(Lf("%1$@ · son 7 günde %2$@ token · pencereye gitmek için tıkla", "%1$@ · %2$@ tokens in 7 days · click to go to its window",
+                 heading, AgentFormat.tokens(session.tokens.fresh)))
     }
 
     private var heading: String {
@@ -323,5 +330,68 @@ struct MoreLessButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Yalnızca çalışan oturumun yanında duran, hafifçe nabız atan nokta.
+private struct LiveDot: View {
+    let color: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            Circle().fill(color.opacity(0.3)).frame(width: 12, height: 12).scaleEffect(pulse ? 1 : 0.5).opacity(pulse ? 0 : 1)
+            Circle().fill(color).frame(width: 7, height: 7)
+        }
+        .frame(width: 12, height: 12)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { pulse = true }
+        }
+    }
+}
+
+/// Bir oturumun çalıştığı pencereyi öne getirir: terminal, editör ya da ajanın
+/// kendi uygulaması. Pencere başlığında oturumun başlığı ya da proje adı aranır;
+/// bulunamazsa ajanın kendi uygulaması (yoksa ilk açık terminal) öne gelir.
+@MainActor
+enum AgentSessionFocus {
+    private static let hosts: [String] = [
+        "com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "dev.warp.Warp-Stable",
+        "net.kovidgoyal.kitty", "org.alacritty", "com.github.wez.wezterm",
+        "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92", "dev.zed.Zed", "com.exafunction.windsurf",
+        "com.openai.codex", "com.anthropic.claudefordesktop"
+    ]
+
+    static func focus(_ session: AgentSession) {
+        let apps = NSWorkspace.shared.runningApplications.filter { hosts.contains($0.bundleIdentifier ?? "") }
+        var best: (score: Int, app: NSRunningApplication, element: AXUIElement)?
+        if AXIsProcessTrusted() {
+            for app in apps {
+                let ax = AXUIElementCreateApplication(app.processIdentifier)
+                AXUIElementSetMessagingTimeout(ax, 0.2)
+                for window in SwitcherWindowQuery.value(ax, kAXWindowsAttribute) as? [AXUIElement] ?? [] {
+                    let title = (SwitcherWindowQuery.value(window, kAXTitleAttribute) as? String ?? "").lowercased()
+                    guard !title.isEmpty else { continue }
+                    var score = 0
+                    if !session.title.isEmpty, title.contains(session.title.lowercased()) { score += 2 }
+                    if !session.project.isEmpty, title.contains(session.project.lowercased()) { score += 1 }
+                    if score > (best?.score ?? 0) { best = (score, app, window) }
+                }
+            }
+        }
+        if let best {
+            let row = SwitcherWindow(id: "agent", pid: best.app.processIdentifier, bundleID: best.app.bundleIdentifier ?? "",
+                                     appName: best.app.localizedName ?? "", title: "", icon: NSImage(), element: best.element,
+                                     windowID: SwitcherWindowQuery.windowID(best.element), minimized: false, fullscreen: false,
+                                     frame: nil, order: 0)
+            SwitcherActivator.activate(row, sourcePID: NSWorkspace.shared.frontmostApplication?.processIdentifier)
+            return
+        }
+        // Başlıkla eşleşen pencere yok: ajanın kendi uygulaması, yoksa ilk açık terminal ya da editör.
+        let own = session.provider == .codex ? "com.openai.codex" : "com.anthropic.claudefordesktop"
+        let fallback = apps.first { $0.bundleIdentifier == own } ?? apps.first
+        fallback?.activate(options: [])
     }
 }

@@ -23,7 +23,7 @@
 "%1$@ will renew" = "%1$@ yenilenecek";
 "%1$@ · %2$@" = "%1$@ · %2$@";
 "%1$@ · %2$@ left" = "%1$@ · %2$@ kaldı";
-"%1$@ · %2$@ tokens in 7 days" = "%1$@ · son 7 günde %2$@ token";
+"%1$@ · %2$@ tokens in 7 days · click to go to its window" = "%1$@ · son 7 günde %2$@ token · pencereye gitmek için tıkla";
 "%1$@ — stop" = "%1$@ — kapat";
 "%1$@: %2$@" = "%1$@: %2$@";
 "%1$@: loading…" = "%1$@: yükleniyor…";
@@ -284,11 +284,13 @@
 "Download" = "İndir";
 "Download finished" = "İndirme tamamlandı";
 "Download video" = "Video indir";
+"Download video or audio from a link." = "Bağlantıdan video ya da ses indir.";
 "Download video or audio from links." = "Bağlantılardan video veya ses indir.";
 "Download video…" = "Video indir…";
 "Downloading" = "İndiriliyor";
 "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew." = "İndirme yt-dlp ve ffmpeg ile yapılır. Homebrew ile kurabilirsin.";
 "Duration" = "Süre";
+"Each enabled provider’s quota rotates in one menu bar item." = "Açık sağlayıcıların kotası menü çubuğunda tek bir alanda sırayla gösterilir.";
 "Each event is notified once; it doesn’t repeat for the same window." = "Her olay bir kez bildirilir; aynı pencere için tekrarlamaz.";
 "Each quota and the prayer time get their own menu bar item." = "Her kota ve namaz vakti menü çubuğunda ayrı öğe olarak durur.";
 "Edit app list" = "Uygulama listesini düzenle";
@@ -335,6 +337,7 @@
 "Full charge capacity" = "Tam şarj kapasitesi";
 "General" = "Genel";
 "Get started" = "Başla";
+"Go to the session’s window" = "Oturumun penceresine git";
 "Good afternoon" = "İyi günler";
 "Good evening" = "İyi akşamlar";
 "Good morning" = "Günaydın";
@@ -654,7 +657,6 @@
 "Review permissions" = "İzinleri incele";
 "Review prayer, medication, and workout checks." = "Namaz, ilaç ve antrenman işaretlerini gözden geçir.";
 "Right" = "Sağ";
-"Rotate in the menu bar" = "Menü çubuğunda sırayla göster";
 "Running" = "Çalışıyor";
 "Russia" = "Rusya";
 "Save location" = "Kaydetme konumu";
@@ -690,7 +692,6 @@
 "Show dependencies" = "Bağımlılıkları göster";
 "Show fullscreen windows" = "Tam ekran pencereleri göster";
 "Show in Finder" = "Finder’da göster";
-"Show in menu bar" = "Menü çubuğunda göster";
 "Show less" = "Daha az göster";
 "Show more" = "Daha fazla";
 "Show on" = "Şurada göster";
@@ -751,8 +752,6 @@
 "The latest changes in Hâl." = "Hâl’deki son değişiklikler.";
 "The module using this permission is off. You can revoke access in System Settings." = "Bu izni kullanan modül kapalı. Sistem Ayarları’ndan izni kaldırabilirsin.";
 "The notification fires at 09:00 on the morning counted back from the renewal day." = "Bildirim, yenileme gününden geriye sayarak sabah 09:00’da düşer.";
-"The ones turned on rotate with their logos in the Hâl item. Change the style in Settings › Menu bar." = "Açık olanlar Hâl öğesinde logolarıyla sırayla döner. Görünüm Ayarlar › Menü çubuğu’ndan değişir.";
-"The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds." = "Açık sağlayıcıların kalan kotası menü çubuğunda tek bir alanda 3,5 saniyede bir sırayla gösterilir.";
 "The summary icon and the general icon shown when no modules are visible always open the board; both represent overall status, not a single item." = "Özet ikon ve hiçbir modül görünmezken duran genel ikon her koşulda panoyu açar; ikisi de tek bir şeyi değil genel durumu temsil eder.";
 "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh." = "Haftalık sınır grok’un kendi fatura ucundan okunur. Oturum ~/.grok/auth.json dosyasıdır. Terminalde grok login çalıştır, sonra Yenile.";
 "These conditions work alongside the timer when Always is off. Your Mac stays awake while at least one is met." = "Bu koşullar, sürekli mod kapalıyken süreye ek olarak çalışır. En az biri sağlandığında Mac uyanık kalır.";
@@ -921,6 +920,7 @@
 "today" = "bugün";
 "unreadable" = "okunamadı";
 "until %1$@" = "%1$@’a kadar";
+"unused · 0%" = "kullanılmıyor · %0";
 "up to date" = "güncel";
 "version %1$@ (%2$@)" = "sürüm %1$@ (%2$@)";
 "waiting" = "bekliyor";

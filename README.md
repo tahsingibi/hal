@@ -47,7 +47,7 @@ macOS 14+ · MIT Lisansı
 
 ## Hızlı başlangıç
 
-Hazır kurulum [Releases](https://github.com/tahsingibi/hal/releases/latest) üzerindeki DMG dosyasıdır. Yayındaki sürüm **1.2.0** (5 Kasım 2026).
+Hazır kurulum [Releases](https://github.com/tahsingibi/hal/releases/latest) üzerindeki DMG dosyasıdır. Yayındaki sürüm **1.3.0** (3 Aralık 2026).
 
 1. DMG'yi aç, **Hal**'i **Applications** klasörüne sürükle.
 2. İlk açılış: Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**.
@@ -248,10 +248,10 @@ Uygulama sandbox'lı **değildir**. Okuduğu her şey burada:
 
 İndirilen kopya yeni sürümü kendisi sorar; kurulum kendiliğinden yapılmaz. Denetleme günde bir kez yapılır; Ayarlar › Hakkında › _Güncellemeleri denetle_ ile de istenir.
 
-- **Kanal:** `https://raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`. Uygulama repodaki bu dosyaya bakar. Zip, GitHub Release’e konur; indirme adresi `appcast.xml` içindeki `enclosure` satırındadır. Kanalda **1.2.0** (derleme 4) var.
+- **Kanal:** `https://raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`. Uygulama repodaki bu dosyaya bakar. Zip, GitHub Release’e konur; indirme adresi `appcast.xml` içindeki `enclosure` satırındadır. Kanalda **1.3.0** (derleme 5) var.
 - **Sparkle:** Paket Sparkle 2.10.0 ile gelir. `build.sh` arşivi indirir ve SHA-256 ile doğrular.
 - **Anahtarlar:** Açık anahtar `SUPublicEDKey` içindedir. Gizli anahtar login anahtarlığındadır (hesap adı `Hal`) ve repoya girmez. Anahtar silinirse bu sürümden sonrakilere güncelleme imzalanamaz.
-- **Bu sürüm:** GitHub Release üzerindeki DMG ve Sparkle zip’i. Uygulama içi denetleme 1.2.0’ı görür.
+- **Bu sürüm:** GitHub Release üzerindeki DMG ve Sparkle zip’i. Uygulama içi denetleme 1.3.0’ı görür.
 - **Sonraki uygulama içi güncelleme:** `scripts/publish-update.sh` yalnızca **Developer ID Application** sertifikası varken zip üretir. Zip GitHub Release'e konur, adresi `appcast.xml` içindeki `enclosure` satırına yazılır. Noter için `NOTARY_KEYCHAIN_PROFILE` gerekir. `CFBundleVersion` katı biçimde artar.
 - **Sürekliliği korumak:** Bundle kimliği değişmez; `~/Library/Application Support/Hal` ve tercihler yerinde kalır.
 
@@ -287,6 +287,16 @@ Sekmeler ve menü çubuğu ikonları `Sources/Modules.swift` içindeki `ModuleKi
 ## Sürüm notları
 
 Uygulamadaki Hakkında sayfası aynı listeyi gösterir.
+
+### 1.3.0 — 3 Aralık 2026
+
+- Menü çubuğu tek öğe: kotalar logolarıyla sırayla döner, yanında Hâl logosu ve sıradaki vakit; dolmak üzere olan kota turuncu, dolan kırmızı
+- Ajan durumu menü çubuğunda: çalışırken yeşil nokta, sana soru sorduğunda ya da onay beklediğinde içinde “?” olan turuncu nokta
+- Claude Code ve Codex oturumları kendi sağlayıcısının altında: proje, dal, ne zamandır çalıştığı, görev başlığı ve yazdığı token; tıklayınca oturumun penceresi öne gelir
+- Birden fazla Claude Code profili (~/.claude-<ad>) ayrı hesap olarak okunur
+- Kotaların altında “Bugün” özeti: token, çalışma süresi, oturum ve en çok çalışılan proje
+- Panel sadeleşti: Uyanık tut, Ekranlar, Ses ve Güç “Sistem” sekmesinde; video indirici Araçlar’da
+- Kullanılmayan sağlayıcılar tek satıra iner; süreler “4 sa 33 dk” biçiminde
 
 ### 1.2.0 — 5 Kasım 2026
 
