@@ -45,76 +45,48 @@ enum AgentFormat {
     static func tint(_ provider: ProviderKind) -> Color { Color(hex: provider.accentHex) }
 }
 
-// MARK: - Oturumlar kartı
+// MARK: - Bir hesabın oturumları (sağlayıcı bölümünün içinde)
 
-/// Hangi ajanın hangi oturumu, hangi projede, ne zamandır çalışıyor; senden
-/// bir şey bekleyen oturum en üstte ve turuncu. Çalışanlar hep görünür; son
-/// 24 saattekilerin ilk ikisi görünür, gerisi "daha fazla" ile açılır.
-struct AgentLiveCard: View {
+/// Bu hesabın oturumları: senden bir şey bekleyen en üstte ve turuncu, sonra
+/// çalışanlar, sonra son 24 saattekilerin ilk ikisi; gerisi "daha fazla" ile açılır.
+struct AgentSessionList: View {
     @EnvironmentObject private var store: AppStore
+    let account: String
     @State private var expanded = false
-
-    private var sessions: [AgentSession] {
-        store.agentActivity.sessions.filter { session in
-            (session.provider == .claude && store.settings.claudeEnabled)
-                || (session.provider == .codex && store.settings.codexEnabled)
-        }
-    }
 
     var body: some View {
         let now = store.now
-        let all = sessions
-        let active = all.filter { $0.isWorking(at: now) }
-        let recent = all.filter { !$0.isWorking(at: now) && now.timeIntervalSince($0.lastActivity) < 24 * 3600 }
-        let visibleRecent = expanded ? Array(recent.prefix(12)) : Array(recent.prefix(active.isEmpty ? 3 : 2))
-        VStack(alignment: .leading, spacing: 8) {
-            header(active: active)
-            if active.isEmpty && recent.isEmpty {
-                Text(store.agentActivity.updatedAt == .distantPast
-                     ? L("Oturumlar okunuyor…", "Reading sessions…")
-                     : L("Son 24 saatte Claude Code ya da Codex oturumu yok.", "No Claude Code or Codex sessions in the last 24 hours."))
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(.secondary)
-            }
-            if !active.isEmpty {
-                VStack(spacing: 4) {
-                    ForEach(active) { AgentWorkingRow(session: $0, now: now) }
+        let mine = store.agentActivity.sessions.filter { $0.account == account }
+        let active = mine.filter { $0.isWorking(at: now) }
+        let recent = mine.filter { !$0.isWorking(at: now) && now.timeIntervalSince($0.lastActivity) < 24 * 3600 }
+        let visibleRecent = expanded ? Array(recent.prefix(12)) : Array(recent.prefix(2))
+        if !active.isEmpty || !recent.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text(L("Oturumlar", "Sessions"))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 4)
+                    let waiting = active.filter { $0.attention != nil }.count
+                    if waiting > 0 {
+                        StatusPill(text: Lf("%1$d seni bekliyor", "%1$d waiting for you", waiting), color: .orange)
+                    } else if !active.isEmpty {
+                        StatusPill(text: Lf("%1$d çalışıyor", "%1$d working", active.count), color: .green)
+                    }
+                }
+                ForEach(active) { AgentWorkingRow(session: $0, now: now) }
+                if !visibleRecent.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(visibleRecent) { AgentRecentRow(session: $0, now: now) }
+                    }
+                }
+                if recent.count > 2 {
+                    MoreLessButton(expanded: $expanded,
+                                   more: Lf("%1$d oturum daha", "%1$d more sessions", min(recent.count, 12) - 2))
                 }
             }
-            if !visibleRecent.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(visibleRecent) { AgentRecentRow(session: $0, now: now) }
-                }
-            }
-            if recent.count > visibleRecent.count || expanded {
-                MoreLessButton(expanded: $expanded,
-                               more: Lf("%1$d oturum daha", "%1$d more sessions", max(0, min(recent.count, 12) - visibleRecent.count)))
-            }
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
-        .help(L("Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.",
-                "Read from local session logs; prompts and replies are never read."))
-    }
-
-    private func header(active: [AgentSession]) -> some View {
-        let waiting = active.filter { $0.attention != nil }.count
-        return HStack(spacing: 6) {
-            Image(systemName: "waveform.path.ecg")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-            Text(L("Oturumlar", "Sessions"))
-                .font(.system(size: 12, weight: .semibold))
-            Spacer(minLength: 4)
-            if waiting > 0 {
-                StatusPill(text: Lf("%1$d seni bekliyor", "%1$d waiting for you", waiting), color: .orange)
-            } else if !active.isEmpty {
-                StatusPill(text: Lf("%1$d çalışıyor", "%1$d working", active.count), color: .green)
-            } else {
-                Text(L("çalışan yok", "none working"))
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.tertiary)
-            }
+            .help(L("Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.",
+                    "Read from local session logs; prompts and replies are never read."))
         }
     }
 }
@@ -227,49 +199,24 @@ private struct AgentRecentRow: View {
 
 // MARK: - Hesap kullanımı (sağlayıcı bölümünün içinde)
 
-/// Bir hesabın token kullanımı: kapalıyken tek satır, açıkken ayrıntı.
+/// Bir hesabın bugünkü kullanımı, tek satır.
 struct AgentAccountUsageView: View {
     @EnvironmentObject private var store: AppStore
     let account: String
-    let expanded: Bool
 
     var body: some View {
-        if let usage = store.agentActivity.accounts[account], usage.week.fresh > 0 {
-            if expanded {
-                VStack(alignment: .leading, spacing: 6) {
-                    VStack(spacing: 5) {
-                        row(L("Bu oturum penceresinde", "In this session window"), AgentFormat.tokens(usage.window.fresh))
-                        row(L("Bugün", "Today"), AgentFormat.tokens(usage.today.fresh))
-                        row(L("Son 7 gün", "Last 7 days"), AgentFormat.tokens(usage.week.fresh))
-                        if usage.sessionsToday > 0 {
-                            row(L("Bugünkü oturum", "Sessions today"), "\(usage.sessionsToday)")
-                        }
-                        if usage.activeToday >= 60 {
-                            row(L("Bugün çalışma süresi", "Working time today"), TimeFormatters.duration(usage.activeToday))
-                        }
-                        if let project = usage.topProjectToday {
-                            row(L("Bugün en çok", "Most today"), project)
-                        }
-                    }
-                    Text(L("Token: modelin yeni işlediği giriş ve çıkış; önbellekten okunanlar sayılmaz. Sağlayıcılar kalan token sayısını yayımlamaz; kalan kısım yukarıdaki yüzdelerdedir.",
-                           "Tokens: new input and output the model processed; cache reads aren’t counted. Providers don’t publish remaining tokens; what’s left is in the percentages above."))
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.04)))
-            } else {
-                HStack(spacing: 6) {
-                    Image(systemName: "text.word.spacing")
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.tertiary)
-                    Text(summary(usage))
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+        if let usage = store.agentActivity.accounts[account], usage.today.fresh > 0 {
+            HStack(spacing: 6) {
+                Image(systemName: "text.word.spacing")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.tertiary)
+                Text(summary(usage))
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
+            .help(L("Modelin bugün yeni işlediği token; önbellekten okunanlar sayılmaz.",
+                    "Tokens the model newly processed today; cache reads aren’t counted."))
         }
     }
 
@@ -280,13 +227,6 @@ struct AgentAccountUsageView: View {
         return parts.joined(separator: " · ")
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack {
-            Text(title).font(.system(size: 11.5)).foregroundStyle(.secondary)
-            Spacer(minLength: 8)
-            Text(value).font(.system(size: 11.5, weight: .medium)).monospacedDigit().lineLimit(1)
-        }
-    }
 }
 
 // MARK: - Günün özeti (sayfanın en altında)
@@ -316,8 +256,6 @@ struct AgentTodaySummary: View {
                     tile(L("En çok", "Most"), today.topProjectToday ?? "—", symbol: "folder")
                 }
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
         }
     }
 

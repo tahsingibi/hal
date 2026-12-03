@@ -64,15 +64,23 @@ struct MenuBarDigestView: View {
             case .working:
                 Circle().fill(Color.green).frame(width: 6, height: 6)
             case .attention:
-                Circle()
-                    .fill(Color.orange)
-                    .frame(width: 7, height: 7)
-                    .opacity(pulse ? 0.35 : 1)
-                    .onAppear {
-                        guard !reduceMotion else { return }
-                        withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
-                    }
-                    .onDisappear { pulse = false }
+                // Ajan senden yanıt bekliyor: menü çubuğunda göze çarpan turuncu etiket.
+                HStack(spacing: 3) {
+                    Image(systemName: attentionSymbol(digest.attention))
+                        .font(.system(size: 10.5, weight: .bold))
+                    Text(attentionWord(digest.attention))
+                        .font(.system(size: 11.5, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 6)
+                .frame(height: 17)
+                .background(Capsule().fill(Color.orange))
+                .opacity(pulse ? 0.7 : 1)
+                .onAppear {
+                    guard !reduceMotion else { return }
+                    withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
+                }
+                .onDisappear { pulse = false }
             }
             if let quota = digest.quota {
                 ZStack {
@@ -92,6 +100,22 @@ struct MenuBarDigestView: View {
         .foregroundStyle(.primary)
         .fixedSize()
         .accessibilityHidden(true)
+    }
+
+    private func attentionSymbol(_ attention: AgentAttention?) -> String {
+        switch attention {
+        case .plan: return "list.bullet.clipboard.fill"
+        case .permission: return "hand.raised.fill"
+        default: return "questionmark.bubble.fill"
+        }
+    }
+
+    private func attentionWord(_ attention: AgentAttention?) -> String {
+        switch attention {
+        case .plan: return L("Plan", "Plan")
+        case .permission: return L("İzin", "Allow")
+        default: return L("Soru", "Question")
+        }
     }
 
     private func segment(icon: NSImage, text: String?) -> some View {

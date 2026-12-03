@@ -199,8 +199,15 @@ struct HalPanelView: View {
                 }
             }
         case .quotas:
-            card {
-                DetailPopoverView(embeddedModule: .usage, onSettings: onSettings, onNavigate: navigate)
+            VStack(spacing: 10) {
+                card {
+                    DetailPopoverView(embeddedModule: .usage, onSettings: onSettings, onNavigate: navigate)
+                }
+                // Günün özeti ayrı bir içerik: kotaların altında kendi kartında.
+                if (store.settings.claudeEnabled || store.settings.codexEnabled),
+                   store.agentActivity.today.today.fresh > 0 || store.agentActivity.today.sessionsToday > 0 {
+                    card { AgentTodaySummary() }
+                }
             }
         case .calendar:
             card {

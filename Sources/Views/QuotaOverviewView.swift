@@ -10,19 +10,11 @@ struct QuotaOverviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if store.settings.claudeEnabled || store.settings.codexEnabled {
-                AgentLiveCard()
-                    .padding(.bottom, 14)
-            }
             ForEach(Array(store.quotas.enumerated()), id: \.element.id) { index, group in
                 if index > 0 {
                     Divider().opacity(0.4).padding(.vertical, 12)
                 }
                 QuotaProviderSection(group: group, now: store.now, onSettings: onSettings)
-            }
-            if store.settings.claudeEnabled || store.settings.codexEnabled {
-                AgentTodaySummary()
-                    .padding(.top, 14)
             }
         }
     }
@@ -42,10 +34,8 @@ private struct QuotaProviderSection: View {
     /// Kapalıyken yalnızca oturum ve haftalık pencere; geri kalanı "daha fazla"da.
     private var headlineCount: Int { 2 }
 
-    /// Bu bölümün ajan günlüğünde bir karşılığı var mı (Claude ya da Codex hesabı).
-    private var hasUsage: Bool {
-        (group.kind == .claude || group.kind == .codex) && (store.agentActivity.accounts[group.id]?.week.fresh ?? 0) > 0
-    }
+    /// Claude ve Codex hesaplarının yerel oturum günlükleri var.
+    private var isAgent: Bool { group.kind == .claude || group.kind == .codex }
 
     /// Okumadan bu yana yenilenen pencereler sıfırdan başlar.
     private var windows: [QuotaWindow] { group.windows.map { $0.current(at: now) } }
@@ -72,11 +62,13 @@ private struct QuotaProviderSection: View {
                 if let credits = group.resetCredits {
                     CodexResetCreditsView(credits: credits, now: now, accent: accent)
                 }
-                if hasUsage {
-                    AgentAccountUsageView(account: group.id, expanded: expanded)
-                }
-                if all.count > headlineCount || hasUsage {
+                if all.count > headlineCount {
                     MoreLessButton(expanded: $expanded)
+                }
+                if isAgent {
+                    AgentAccountUsageView(account: group.id)
+                    AgentSessionList(account: group.id)
+                        .padding(.top, 2)
                 }
                 caption
             case .loading:

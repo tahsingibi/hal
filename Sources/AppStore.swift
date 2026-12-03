@@ -856,6 +856,8 @@ final class AppStore: ObservableObject {
     struct MenuBarDigest: Equatable {
         enum AgentState: Equatable { case idle, working, attention }
         var agents = AgentState.idle
+        /// Ajan senden bir şey bekliyorsa ne beklediği.
+        var attention: AgentAttention?
         /// Dönen kota okuması; yoksa nil.
         var quota: (id: String, icon: BrandIcon, text: String)?
         /// Sıradaki vaktin saati ("19:20"); kapalıysa nil.
@@ -863,7 +865,7 @@ final class AppStore: ObservableObject {
         var tooltip: [String] = []
 
         static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.agents == rhs.agents && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
+            lhs.agents == rhs.agents && lhs.attention == rhs.attention && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
                 && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text
         }
     }
@@ -884,6 +886,14 @@ final class AppStore: ObservableObject {
             let working = mine.filter { $0.isWorking(at: now) }
             if !waiting.isEmpty {
                 digest.agents = .attention
+                // Önce soru, sonra plan, sonra izin: en çok bekleten öne.
+                let kinds = waiting.compactMap(\.attention)
+                digest.attention = kinds.contains(.question) ? .question : (kinds.contains(.plan) ? .plan : .permission)
+                for session in waiting {
+                    let agent = session.provider == .claude ? "Claude" : "Codex"
+                    let place = session.project.isEmpty ? "" : " · \(session.project)"
+                    digest.tooltip.append("\(agent)\(place): \(AgentFormat.attention(session.attention ?? .question))")
+                }
                 digest.tooltip.append(Lf("%1$d oturum senden yanıt bekliyor", "%1$d sessions are waiting for you", waiting.count))
             } else if !working.isEmpty {
                 digest.agents = .working
