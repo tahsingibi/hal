@@ -20,6 +20,10 @@ struct QuotaOverviewView: View {
                 }
                 QuotaProviderSection(group: group, now: store.now, onSettings: onSettings)
             }
+            if store.settings.claudeEnabled || store.settings.codexEnabled {
+                AgentTodaySummary()
+                    .padding(.top, 14)
+            }
         }
     }
 }
@@ -31,8 +35,17 @@ private struct QuotaProviderSection: View {
     let now: Date
     var onSettings: (SettingsTab) -> Void
     @State private var loginHint: String?
+    @State private var expanded = false
 
     private var accent: Color { Color(hex: group.accentHex) }
+
+    /// Kapalıyken yalnızca oturum ve haftalık pencere; geri kalanı "daha fazla"da.
+    private var headlineCount: Int { 2 }
+
+    /// Bu bölümün ajan günlüğünde bir karşılığı var mı (Claude ya da Codex hesabı).
+    private var hasUsage: Bool {
+        (group.kind == .claude || group.kind == .codex) && (store.agentActivity.accounts[group.id]?.week.fresh ?? 0) > 0
+    }
 
     /// Okumadan bu yana yenilenen pencereler sıfırdan başlar.
     private var windows: [QuotaWindow] { group.windows.map { $0.current(at: now) } }
@@ -48,8 +61,10 @@ private struct QuotaProviderSection: View {
             header
             switch group.status {
             case .ready:
+                let all = windows
+                let shown = expanded ? all : Array(all.prefix(headlineCount))
                 VStack(alignment: .leading, spacing: 10) {
-                    ForEach(windows) { window in
+                    ForEach(shown) { window in
                         if window.hasLimit { meter(window) } else { infoRow(window) }
                     }
                 }
@@ -57,8 +72,11 @@ private struct QuotaProviderSection: View {
                 if let credits = group.resetCredits {
                     CodexResetCreditsView(credits: credits, now: now, accent: accent)
                 }
-                if group.kind == .claude || group.kind == .codex {
-                    AgentModelUsageList(provider: group.kind)
+                if hasUsage {
+                    AgentAccountUsageView(account: group.id, expanded: expanded)
+                }
+                if all.count > headlineCount || hasUsage {
+                    MoreLessButton(expanded: $expanded)
                 }
                 caption
             case .loading:

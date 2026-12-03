@@ -226,7 +226,10 @@ enum ClaudeUsageCLI {
 
     /// Uygulamanın kendisi başka bir ajandan açılmış olabilir; onun jetonları ve
     /// yönlendirmeleri kullanıcının kendi oturumunun yerine geçmemeli.
-    static func environment(for executable: URL) -> [String: String] {
+    /// `configDirectory` ek bir profilin klasörüdür (`CLAUDE_CONFIG_DIR`); nil ise
+    /// Claude Code'un olağan girişi kullanılır. Varsayılan klasörü açıkça vermek
+    /// başka bir anahtar zinciri kaydı seçeceği için verilmez.
+    static func environment(for executable: URL, configDirectory: URL? = nil) -> [String: String] {
         let base = ProcessInfo.processInfo.environment
         var environment = base.filter {
             optOuts.contains($0.key) || (!$0.key.hasPrefix("CLAUDE_") && !$0.key.hasPrefix("ANTHROPIC_"))
@@ -234,7 +237,9 @@ enum ClaudeUsageCLI {
         environment.removeValue(forKey: "CLAUDECODE")
         environment["DISABLE_AUTOUPDATER"] = "1"
         environment["PATH"] = AgentCLILocator.searchPath(prefix: [executable.deletingLastPathComponent().path])
-        let settingsURL = AgentCLILocator.home.appendingPathComponent(".claude/settings.json")
+        if let configDirectory { environment["CLAUDE_CONFIG_DIR"] = configDirectory.path }
+        let settingsURL = (configDirectory ?? AgentCLILocator.home.appendingPathComponent(".claude"))
+            .appendingPathComponent("settings.json")
         guard let data = try? Data(contentsOf: settingsURL),
               let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let settings = json["env"] as? [String: Any] else { return environment }
@@ -250,7 +255,7 @@ enum ClaudeUsageCLI {
         return environment
     }
 
-    static func read() -> Result<Reading, Failure> {
+    static func read(configDirectory: URL? = nil) -> Result<Reading, Failure> {
         guard let executable = executable() else { return .failure(.missing) }
         let arguments = [
             "--print", "--input-format", "stream-json", "--output-format", "stream-json",
@@ -259,7 +264,8 @@ enum ClaudeUsageCLI {
             "--settings", "{\"disableAllHooks\":true}"
         ]
         guard let channel = AgentCLIConversation(
-            executable, arguments: arguments, environment: environment(for: executable), timeout: timeout
+            executable, arguments: arguments,
+            environment: environment(for: executable, configDirectory: configDirectory), timeout: timeout
         ) else { return .failure(.unreachable) }
         defer { channel.end() }
         if case .failure(let failure) = ask(channel, id: "initialize", request: ["subtype": "initialize"]) {
@@ -275,7 +281,7 @@ enum ClaudeUsageCLI {
         // Claude Code yanıtı kaydettiği kopyadan verebilir; o kopyanın zamanı okumanın zamanıdır.
         channel.end()
         channel.waitForExit(timeout: 3)
-        let observed = min(Date(), savedUsageDate() ?? Date())
+        let observed = min(Date(), savedUsageDate(configDirectory: configDirectory) ?? Date())
         return .success(Reading(
             rateLimits: limits,
             plan: planName(result["subscription_type"] as? String),
@@ -307,9 +313,9 @@ enum ClaudeUsageCLI {
         return .failure(.unreachable)
     }
 
-    /// `~/.claude.json` içindeki `cachedUsageUtilization.fetchedAtMs`: yalnızca zaman okunur.
-    private static func savedUsageDate() -> Date? {
-        let url = AgentCLILocator.home.appendingPathComponent(".claude.json")
+    /// `.claude.json` içindeki `cachedUsageUtilization.fetchedAtMs`: yalnızca zaman okunur.
+    private static func savedUsageDate(configDirectory: URL?) -> Date? {
+        let url = (configDirectory ?? AgentCLILocator.home).appendingPathComponent(".claude.json")
         guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 4 << 20,
               let data = try? Data(contentsOf: url),
               let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],

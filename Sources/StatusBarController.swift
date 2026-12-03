@@ -9,6 +9,8 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         let item: NSStatusItem
         let ticker = QuotaTickerModel()
         var tickerHost: QuotaTickerHost?
+        let digest = MenuBarDigestModel()
+        var digestHost: MenuBarDigestHost?
         init(id: String, item: NSStatusItem) {
             self.id = id
             self.item = item
@@ -339,7 +341,12 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     }
 
     private func syncQuotaRotation() {
-        let ids = store.settings.menuBarCollapsed ? store.visibleQuotaIDs.filter { id in store.quotas.contains { $0.id == id } } : []
+        let ids: [String]
+        if store.settings.menuBarStyle == .single {
+            ids = store.menuBarRotation
+        } else {
+            ids = store.settings.menuBarCollapsed ? store.visibleQuotaIDs.filter { id in store.quotas.contains { $0.id == id } } : []
+        }
         if !ids.contains(store.menuBarQuotaID ?? "") { store.menuBarQuotaID = ids.first }
         guard ids != rotationIDs else { return }
         rotationIDs = ids; rotationTimer?.invalidate(); rotationTimer = nil
@@ -372,27 +379,23 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             button.setAccessibilityLabel(group?.name ?? "Hâl")
             button.setAccessibilityValue(spec.title)
         } else if extra.id == BrandIcon.appItemID && store.settings.menuBarStyle == .single {
-            // Tek öğe: Hâl simgesi ve yanında kısa özet; çalışan ajan varsa başta yeşil nokta.
+            // Tek öğe: ajan noktası, dönen kota ve Hâl logosuyla vakit tek görünümde.
             let digest = store.menuBarDigest
-            button.image = BrandIcon.app.templateImage(size: 16)
-            button.imageScaling = NSImageScaling(rawValue: 0)!
-            button.imageHugsTitle = true
-            let font = NSFont.menuBarFont(ofSize: 0)
-            let title = NSMutableAttributedString()
-            if digest.agentsWorking > 0 {
-                title.append(NSAttributedString(string: " ●", attributes: [
-                    .font: NSFont.systemFont(ofSize: font.pointSize * 0.7), .foregroundColor: NSColor.systemGreen,
-                    .baselineOffset: 1
-                ]))
+            button.image = nil; button.title = ""; button.attributedTitle = NSAttributedString()
+            if extra.digest.digest != digest { extra.digest.digest = digest }
+            if extra.digestHost == nil {
+                let host = MenuBarDigestHost(rootView: MenuBarDigestView(model: extra.digest))
+                host.autoresizingMask = [.width, .height]
+                button.addSubview(host)
+                extra.digestHost = host
             }
-            if !digest.parts.isEmpty {
-                title.append(NSAttributedString(string: " " + digest.parts.joined(separator: "  ·  "), attributes: [.font: font]))
-            }
-            button.attributedTitle = title
-            extra.item.length = NSStatusItem.variableLength
+            let width = ceil(extra.digestHost?.fittingSize.width ?? 24)
+            extra.item.length = max(24, width)
+            extra.digestHost?.frame = NSRect(x: 0, y: 0, width: max(24, width), height: button.bounds.height)
             button.setAccessibilityLabel("Hâl")
-            button.setAccessibilityValue(digest.parts.joined(separator: ", "))
+            button.setAccessibilityValue(digest.tooltip.joined(separator: ", "))
         } else {
+            extra.digestHost?.removeFromSuperview(); extra.digestHost = nil
             button.image = icon(for: extra.id).templateImage(size: 16)
             button.imageScaling = NSImageScaling(rawValue: 0)!
             button.title = spec.title; button.imageHugsTitle = true
@@ -413,7 +416,8 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             guard store.settings.menuBarStyle == .single else { return ("", "Hâl") }
             let digest = store.menuBarDigest
             let tooltip = (["Hâl"] + digest.tooltip).joined(separator: "\n")
-            return (digest.parts.joined(separator: "  ·  "), tooltip)
+            let text = [digest.quota?.text, digest.prayer].compactMap { $0 }.joined(separator: "  ")
+            return (text, tooltip)
         }
         if id == MenuBarSummary.id {
             return summarySpec()
