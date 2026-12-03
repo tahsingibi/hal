@@ -1079,8 +1079,8 @@ struct SettingsView: View {
                                   symbol: "moon.stars",
                                   isOn: $store.settings.menuBarShowsPrayer)
                 SettingsToggleRow(title: L("Ajan durumu", "Agent status"),
-                                  detail: L("Claude Code ya da Codex çalışırken yeşil, senden yanıt beklerken yanıp sönen turuncu nokta.",
-                                            "A green dot while Claude Code or Codex works, a pulsing orange one while it waits for you."),
+                                  detail: L("Claude Code ya da Codex çalışırken yeşil nokta; sana soru sorduğunda ya da onay beklediğinde içinde “?” olan turuncu nokta.",
+                                            "A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval."),
                                   symbol: "circle.fill",
                                   isOn: $store.settings.menuBarShowsAgents)
             }
@@ -1152,16 +1152,6 @@ struct SettingsView: View {
                     }
                     .padding(.leading, settingsRowTextInset)
                 }
-            }
-
-            SettingsCard(title: L("Yapay zekâ", "AI")) {
-                SettingsToggleRow(
-                    title: L("Ajan seni beklediğinde haber ver", "Notify when an agent waits for you"),
-                    detail: L("Claude Code ya da Codex sana bir soru sorduğunda, planını onaylamanı ya da bir araç için izin vermeni beklediğinde.",
-                              "When Claude Code or Codex asks you a question, waits for plan approval or needs permission for a tool."),
-                    symbol: "questionmark.bubble",
-                    isOn: notifyBinding(\.notifyAgentAttention)
-                )
             }
 
             SettingsCard(title: L("Gün özeti", "Daily summary")) {

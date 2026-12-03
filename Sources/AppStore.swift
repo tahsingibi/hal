@@ -1537,36 +1537,8 @@ final class AppStore: ObservableObject {
             activityRerun = false
             let snapshot = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
             if snapshot != agentActivity { agentActivity = snapshot }
-            await notifyAgentAttention(snapshot)
         } while activityRerun
         activityRunning = false
-    }
-
-    /// Bir ajan soru sorduğunda ya da onay beklediğinde bir kez bildirir.
-    private func notifyAgentAttention(_ snapshot: AgentActivitySnapshot) async {
-        guard settings.notifyAgentAttention else { return }
-        let now = Date()
-        for session in snapshot.sessions {
-            guard let attention = session.attention, let since = session.attentionSince,
-                  now.timeIntervalSince(since) < 15 * 60,
-                  (session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled)
-            else { continue }
-            let agent = session.provider == .claude ? "Claude" : "Codex"
-            let title: String
-            switch attention {
-            case .question: title = Lf("%1$@ sana bir soru soruyor", "%1$@ is asking you a question", agent)
-            case .plan: title = Lf("%1$@ planını onaylamanı bekliyor", "%1$@ is waiting for plan approval", agent)
-            case .permission: title = Lf("%1$@ izin bekliyor", "%1$@ is waiting for permission", agent)
-            }
-            let body = [session.project, session.title].filter { !$0.isEmpty }.joined(separator: " · ")
-            await NotificationService.shared.post(Alert(
-                id: "agent.\(session.id).\(Int(since.timeIntervalSince1970))",
-                title: title,
-                body: body.isEmpty ? agent : body,
-                fireAt: nil,
-                target: DetailTarget(module: .usage).id
-            ))
-        }
     }
 
     /// Sağlayıcının 5 saatlik oturum penceresinin başladığı an; kotadan bilinir.
