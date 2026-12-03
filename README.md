@@ -38,7 +38,7 @@ macOS 14+ · MIT Lisansı
 
 - **Tek pencere, yedi sekme:** Bugün, Odak, Kotalar, İbadet, Takvim, Sağlık, Ödemeler.
 - **Modüler:** Kapattığın modülün veri kaynağı ve bildirimleri de durur.
-- **Kotalar:** Claude, Codex ve Grok kullanımını menü çubuğundan izle.
+- **Kotalar ve ajan oturumları:** Claude, Codex ve Grok kotası; Claude Code ve Codex oturumlarının hangi projede, ne zamandır çalıştığı ve seni bekleyip beklemediği.
 - **Namaz vakitleri ve takibi:** Sıradaki vakit, günlük sayı ve kesintisiz seri.
 - **Otomatik odak ölçümü:** Tarayıcı adresi okunmaz, izin istemez.
 - **Araçlar:** İndirici, Portlar, Homebrew, ses mikseri ve güncellemeler.
@@ -94,20 +94,25 @@ Ayarlar penceresi dört başlıkta toplanır:
 
 Özellikler sayfasından modülleri tek tek açabilir veya hazır grupları uygulayabilirsin. Kapalı modüller panelden ve ayar kenar çubuğundan kaldırılır; kayıtları korunur. Bugün her zaman açıktır.
 
-Menü panelinin üstünde tek satıra sığan ikon sekmeleri vardır: Kişisel (Bugün, Odak, İbadet, Sağlık, Ödemeler), Kotalar, Takvim, Video indirici, Uyanık tut, Ekranlar, Ses, Güç, Araçlar ve Kontroller. Sekmelerin sırası ve görünürlüğü **Menü çubuğu › Panel sekmeleri** bölümünden değiştirilir. Panelin altında Ayarlar, Uyanık tut ve Çık düğmeleri durur. İzinler sayfası erişimin amacını ve ilgili ayarlara bağlantıları gösterir; kendiliğinden izin istemez.
+Menü panelinin üstünde altı ikon sekmesi vardır: Kişisel (Bugün, Odak, İbadet, Sağlık, Ödemeler), Kotalar, Takvim, Sistem (Uyanık tut, Ekranlar, Ses, Güç), Araçlar (Video indirici, Homebrew, Güncellemeler, Portlar, Temizlik modu) ve Kontroller. Sekmelerin sırası ve görünürlüğü **Menü çubuğu › Panel sekmeleri** bölümünden değiştirilir. Panelin altında Ayarlar, Uyanık tut ve Çık düğmeleri durur. İzinler sayfası erişimin amacını ve ilgili ayarlara bağlantıları gösterir; kendiliğinden izin istemez.
 
 Uygulamayı yeniden açmak Özellikler penceresini öne getirir. `./build.sh` çıktıyı bu klasördeki `Hal.app` içine yazar; Applications’a kopyalamaz.
 
 ## Menü çubuğu
 
-İlk açılışta yalnızca Hâl ikonu durur. Kota ve namaz ikonları Ayarlar › Görünüm'den tek tek açılır.
+Hâl menü çubuğunda tek öğe olarak durur:
 
-- **Açma:** Tıklayınca detay penceresi açılır; üzerine gelmek açmaz.
-- **Hedef:** Varsayılan hedef _Bugün_ panosudur. Ayarlar › Görünüm › Tıklama'dan "Tıklanan öğenin detayı" seçilirse ikon kendi sayfasını açar. Genel Hâl ikonu her durumda panoya gider. Pano kapalıysa her ikon temsil ettiği sayfaya düşer.
-- **Gezinme:** Pencere açıkken başka bir ikona tıklamak onu oraya taşır. Son bakılan sekme hatırlanır; yenileme seçimi değiştirmez.
+```
+●  ✳ 41%   ◔ 19:20
+```
+
+- **Kotalar:** Açık sağlayıcılar logolarıyla 3,5 saniyede bir sırayla döner. Kota %80'i geçince turuncu, %95'i geçince kırmızı görünür.
+- **Vakit:** Hâl logosunun yanında sıradaki namaz vaktinin saati.
+- **Ajan durumu:** Claude Code ya da Codex çalışırken başta yeşil nokta; sana soru sorduğunda, plan onayı ya da izin beklediğinde içinde “?” olan turuncu nokta. Ayrıntı imleci üstüne getirince görünür.
+- **Ayarlar:** Hangi okumaların görüneceği ve hangi sağlayıcıların döneceği Ayarlar › Menü çubuğu'ndan seçilir. İstersen eski “Ayrı öğeler” görünümüne dönebilirsin.
+- **Tıklama:** Panel açılır. Varsayılan hedef _Bugün_ panosudur; Ayarlar › Menü çubuğu › Tıklama'dan değiştirilir.
 - **Sabitleme:** Başlıktaki raptiye pencereyi sabitler, dışarı tıklayınca kapanmaz. `Esc` kapatır.
 - **Sağ tık menüsü:** Yenile, ayarlar, araçlar, modlar, çıkış. İkinci ekran kopyası isteğe bağlıdır.
-- **Tek ikonda toplama:** "Kotaları tek ikonda topla" varsayılan olarak açıktır. Seçili sağlayıcıların marka ve kota değerleri 3,5 saniyede bir yerel SwiftUI geçişiyle sırayla gösterilir. Namaz saati ayrı ikon olarak kalır.
 - **Durum işaretleri:** Oturum yoksa `–`, okuma hatasında `!` görünür. Yüzde yoksa sayı üretilmez.
 
 ## Modüller
@@ -118,7 +123,7 @@ Yedi sekme vardır. _Bugün_ kapatılamaz; diğerleri Ayarlar › Özellikler'de
 
 Açık modüllerin panoya verdiği satırları toplar: derin çalışma, en boş kota, dolu veya okunamayan kotalar, sıradaki vakit, kılınan namaz ve seri, su ve protein. Satır; ikon, başlık, değer ve gerekirse tek satır açıklamadan oluşur. İlerleme çubuğu yoktur, oran değerin kendisindedir (çubuklar modül sayfalarındadır). Satıra tıklayınca ilgili sekmeye gidilir.
 
-- Hangi satırların görüneceği Ayarlar › Görünüm › _Bugün panosunda göster_ altından seçilir. Satırı gizlemek modülü kapatmaz; sekme, ölçüm ve bildirimler yerinde kalır. Gizlenen satır akşam gün özetinde de yer almaz.
+- Hangi satırların görüneceği Ayarlar › Menü çubuğu › _Bugün panosunda göster_ altından seçilir. Satırı gizlemek modülü kapatmaz; sekme, ölçüm ve bildirimler yerinde kalır. Gizlenen satır akşam gün özetinde de yer almaz.
 - Liste, o an ekranda olanlarla sınırlı değildir. Bir kez görülen satır `hal.summaryCatalog` kaydında kalır; modül kapanınca satırları listeden düşer. Başlığı gün içinde değişen satırlar sabit adla durur ("Sıradaki vakit", "Sonraki olay").
 - **Hafta:** Son yedi günün odak, antrenman, namaz ve beslenme özetini gösterir. Yeni veri toplamaz.
 - **Gün Sonu:** Son dört günün namaz, ilaç ve antrenman işaretlerini tek listede toplar. Bilgisayara geçilmeyen gün buradan tamamlanır. Dünden açık işaret varsa pano satırı da oraya götürür. Bugünün eksiği akşam görünür. Pencere bilerek kısa tutulur; seriyi sonsuza dek geriye doldurmak ölçümü bozar.
@@ -143,7 +148,14 @@ Claude ve Codex kotası CLI'nin kendisine sorulur, bu yüzden anahtar zinciri iz
 - **Grok:** Haftalık sınır ve Grok Build bu faturadan okunur. Süre dolmak üzereyse aynı dosyadaki yenileme belirteciyle uzatılır ve dosyaya geri yazılır. Ön ödemeli bakiye ve yönetim anahtarı bu sayıya karışmaz.
 - **Oturum yoksa:** Claude veya Grok için pencereden Terminalde giriş açılır. Sohbet, oturum dizini ve tarayıcı çerezi okunmaz; Chrome Safe Storage sorulmaz.
 - **Özel kaynak:** Ayarlar'dan elle, komutla veya URL ile özel kota kaynağı eklenebilir.
-- Yüzde yoksa uydurulmaz.
+- Yüzde yoksa uydurulmaz. Kullanılmayan sağlayıcı tek satıra iner ve en alta gider.
+
+**Ajan oturumları:** Claude Code ve Codex oturumları kendi sağlayıcısının altında listelenir. Çalışan oturumda proje, dal, ne zamandır çalıştığı, görevin başlığı ve bu görevde yazılan token görünür; yalnızca çalışan oturumun yanında yeşil nokta vardır. Ajan sana soru sorduğunda (`AskUserQuestion`, `request_user_input`), plan onayı ya da bir araç için izin beklediğinde satır turuncuya döner. Satıra tıklayınca oturumun penceresi (terminal, editör ya da ajanın uygulaması) öne gelir.
+
+- Bilgi yerel günlüklerden okunur: `~/.claude/projects` ve `~/.codex/sessions`. Günlükler macOS dosya olaylarıyla izlenir; ajan yazınca yaklaşık bir saniyede görünür. İstemler, yanıtlar ve araç çıktıları okunmaz.
+- **Birden fazla Claude hesabı:** `CLAUDE_CONFIG_DIR` ile açılmış `~/.claude-<ad>` profilleri ayrı hesap olarak okunur ve kendi kotasıyla “Claude · Ad” bölümünde görünür.
+- **Bugün özeti:** Kotaların altında ayrı kartta bugünkü token, çalışma süresi, oturum sayısı ve en çok çalışılan proje.
+- Sağlayıcılar kalan token sayısını yayımlamaz; kalan kısım yüzdelerdedir. İzin beklemesi tahmine dayanır: normalde anında biten bir aracın sonucu gecikince izin beklendiği anlaşılır, terminal komutlarında anlaşılmaz.
 
 ### İbadet
 
@@ -172,7 +184,7 @@ Abonelik, fatura ve taksit. Yenileme tarihi bir kez girilir; sonraki tarihler ka
 
 ## Araçlar
 
-Pano modülü değildirler. Ayarlar › Araçlar'dan ve menü çubuğu ikonuna sağ tıklayınca açılırlar.
+Pano modülü değildirler. Panelin Araçlar sekmesinden, Ayarlar › Araçlar'dan ve menü çubuğu ikonuna sağ tıklayınca açılırlar.
 
 ### İndirici
 
@@ -234,6 +246,7 @@ Uygulama sandbox'lı **değildir**. Okuduğu her şey burada:
 | ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | Claude kotası           | `claude` CLI'ye sorulur; yedek olarak `~/Library/Application Support/Claude/plan-usage-history.json` | Anahtar zinciri ve sohbet okunmaz                                    |
 | Codex kotası            | `codex app-server`'a sorulur               | `auth.json`, oturum dizini ve sohbet gövdesi okunmaz                                       |
+| Ajan oturumları         | `~/.claude*/projects`, `~/.codex/sessions` | Yalnızca token sayıları, zamanlar, klasör/dal adı, oturum başlığı ve bekleyen araç adı; istem ve yanıt okunmaz |
 | Grok kotası             | `~/.grok/auth.json`                        | Belirteç yenilenince aynı dosyaya yazılır. Çerez ve console.x.ai yönetim anahtarı istenmez |
 | Namaz vakitleri         | Şehir seçilince `api.aladhan.com`          | Koordinat seçilmeden istek yapılmaz                                                        |
 | Takvim                  | Düğmeye basılınca EventKit                 | İzin yokken erişilmez                                                                      |
@@ -280,7 +293,7 @@ Sekmeler ve menü çubuğu ikonları `Sources/Modules.swift` içindeki `ModuleKi
 **Notlar:**
 
 - Seçim `DetailTarget` ile taşınır ve `"usage/claude"` biçiminde saklanır. Eski kayıtlar (`"prayer"`, düz kota kimliği) hâlâ çözülür. Her modülün son bakılan sayfası ayrı hatırlanır.
-- Ayarlar penceresi kenar çubuğu ve arama kullanır: Uygulama (Genel, Görünüm, Bildirimler, Uyanık tutma), Modüller, Araçlar (İndirici, Portlar, Homebrew, Ses, Güncellemeler), Hakkında ve Yenilikler.
+- Ayarlar penceresi katlanabilir kenar çubuğu ve arama kullanır: Uygulama (Genel, Özellikler, İzinler, Menü çubuğu, Bildirimler), Kişisel (Odak, İbadet, Sağlık, Ödemeler), Araçlar (Kotalar, Takvim, Uyanık tutma, Pencere değiştirici, Ekranlar, Ses, Video indirici, Portlar, Homebrew, Güncellemeler) ve Bilgi (Hakkında, Yenilikler). Her sayfa simgeli satırlar ve kartlardan oluşan aynı düzeni kullanır.
 - Detay penceresinin yüksekliği seçili sayfanın doğal boyundan gelir ve ekrana göre en fazla 440 pt ile sınırlanır. Sınırı aşan sayfa kendi içinde kayar.
 - Paketin geliştirme bölgesi `tr` olarak işaretlidir; bu, çalışma anındaki dili kilitlemez.
 
@@ -355,7 +368,7 @@ Doğrulama eski ayarların açılmasını, sıralama ve kompakt görünümün ka
 
 ## Pencere değiştirici ve ekranlar
 
-**Ayarlar › Çalışma ve enerji › Pencere değiştirici** bölümünden etkinleştirilir. Varsayılan uygulama kısayolu **⌥Tab**, pencere kısayolu **⌥`**. Kısayol alanına tıkla ve istediğin birleşimi basarak kaydet; sabit seçenek listesi yoktur. Eski kısayol tercihleri yeni kayıt biçimine taşınır.
+**Ayarlar › Araçlar › Pencere değiştirici** bölümünden etkinleştirilir. Varsayılan uygulama kısayolu **⌥Tab**, pencere kısayolu **⌥`**. Kısayol alanına tıkla ve istediğin birleşimi basarak kaydet; sabit seçenek listesi yoktur. Eski kısayol tercihleri yeni kayıt biçimine taşınır.
 
 - Değiştirici tuşunu basılı tut; Tab/Shift-Tab, oklar veya fareyle gezin; tuşu bırakınca seçilen pencere açılır. Hızlı basış görünme gecikmesini beklemeden geçiş yapar. Esc iptal eder. Elle açılan deneme panelinde Enter ile seçim yapılır.
 - Uygulamalar, öndeki/seçili uygulamanın pencereleri ve tüm pencereler için ayrı kısayollar vardır. ⌘Tab / ⌘` kaydedildiğinde ilgili macOS kısayolu geçici olarak devralınır. Özellik kapanınca, güvenli girişte ve uygulama çıkışında geri verilir; açılışta yarım kalmış kayıtlar onarılır.

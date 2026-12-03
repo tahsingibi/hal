@@ -38,7 +38,7 @@ macOS 14+ · MIT License
 
 - **One window, seven tabs:** Today, Focus, Quotas, Worship, Calendar, Health, Payments.
 - **Modular:** Turning a module off also stops its data source and notifications.
-- **Quotas:** Track Claude, Codex and Grok usage from the menu bar.
+- **Quotas and agent sessions:** Claude, Codex and Grok quotas; which project Claude Code and Codex sessions work on, for how long, and whether they are waiting for you.
 - **Prayer times and tracking:** Next prayer, daily count and an unbroken streak.
 - **Automatic focus tracking:** Browser URLs are never read, and no permission is required.
 - **Tools:** Downloader, Ports, Homebrew, a volume mixer and updates.
@@ -84,25 +84,30 @@ On first launch the Mac's language is used: Turkish if the system language is Tu
 
 ## Menu bar
 
-On first launch only the Hâl icon is shown. Quota and prayer icons can be turned on individually in Settings › Appearance.
+Hâl sits in the menu bar as one item:
 
-- **Opening:** Clicking opens the detail window; hovering does not.
-- **Target:** By default an icon opens the *Today* dashboard. If you choose "Detail of the clicked item" in Settings › Appearance › Click, each icon opens its own page. The general Hâl icon always goes to the dashboard. If the dashboard is off, every icon falls back to the page it represents.
-- **Navigation:** While the window is open, clicking another icon moves it there. The last viewed tab is remembered; refreshing doesn't change the selection.
+```
+●  ✳ 41%   ◔ 19:20
+```
+
+- **Quotas:** Enabled providers rotate every 3.5 seconds with their logos. A quota above 80% turns orange, above 95% red.
+- **Prayer time:** The next prayer time beside the Hâl logo.
+- **Agent status:** A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for plan approval or permission. Hover for details.
+- **Settings:** Choose which readings show and which providers rotate in Settings › Menu bar. The older “Separate items” style is still available.
+- **Click:** Opens the panel. The default target is the *Today* board; change it in Settings › Menu bar › Click.
 - **Pinning:** The pin in the header keeps the window open when you click outside. `Esc` closes it.
 - **Right-click menu:** Refresh, settings, tools, modes, quit. A second-display copy is optional.
-- **Single-icon mode:** With "Combine quotas into one icon" on, quota icons merge into one summary showing the quota with the most room left. The prayer time stays a separate icon.
 - **Status marks:** `–` appears when there is no session, `!` on a read error. If no percentage is available, no number is made up.
 
 ## Modules
 
-There are seven tabs. *Today* cannot be turned off; the others can be disabled in Settings › Appearance. A disabled module isn't merely hidden: its data source and notifications stop too. Tabs scroll horizontally. With more than four modules enabled, the title is shown only on the selected tab.
+There are seven tabs. *Today* cannot be turned off; the others can be disabled in Settings › Features. A disabled module isn't merely hidden: its data source and notifications stop too. Tabs scroll horizontally. With more than four modules enabled, the title is shown only on the selected tab.
 
 ### Today
 
 Collects the rows that enabled modules contribute to the dashboard: deep work, emptiest quota, full or unreadable quotas, next prayer, prayers performed and streak, water and protein. A row consists of an icon, a title, a value and, if needed, a one-line description. There are no progress bars here; the ratio is the value itself (bars live on module pages). Clicking a row opens the relevant tab.
 
-- Which rows appear is chosen one by one under Settings › Appearance › *Show on the Today dashboard*. Hiding a row does not disable its module: the tab, measurement and notifications stay in place. A hidden row is also left out of the evening daily summary.
+- Which rows appear is chosen one by one under Settings › Menu bar › *Show on the Today board*. Hiding a row does not disable its module: the tab, measurement and notifications stay in place. A hidden row is also left out of the evening daily summary.
 - The list is not limited to what is on screen right now. Once a row has been seen it stays in the `hal.summaryCatalog` record; when a module is turned off, its rows drop out of the list. Rows whose title changes during the day keep a fixed name in the list ("Next prayer", "Next event").
 - **Week:** Shows the last seven days of focus, workout, prayer and nutrition. It collects no new data.
 - **End of Day:** Gathers the last four days of prayer, medication and workout marks in one list. Days you were away from the computer can be completed here. If yesterday has open marks, the dashboard row leads there too. Today's gaps show up in the evening. The window is deliberately short; back-filling a streak indefinitely would corrupt the measurement.
@@ -127,7 +132,14 @@ Claude and Codex quotas are asked of the CLIs themselves, so there are no Keycha
 - **Grok:** The weekly limit and Grok Build are read from this billing response. If the token is about to expire, it is renewed with the refresh token in the same file and written back. Prepaid balance and management keys do not factor into this figure.
 - **No session:** For Claude or Grok, a Terminal login can be opened from the window. Chats, the session directory and browser cookies are not read; Chrome Safe Storage is never queried.
 - **Custom source:** A custom quota source can be added in Settings manually, by command or by URL.
-- If a percentage is unavailable, none is invented.
+- If a percentage is unavailable, none is invented. An unused provider collapses to one row at the bottom.
+
+**Agent sessions:** Claude Code and Codex sessions are listed under their provider. A working session shows its project, branch, how long it has been working, the task title and the tokens written in this task; only working sessions get the green dot. When the agent asks you something (`AskUserQuestion`, `request_user_input`), waits for plan approval or for permission to run a tool, the row turns orange. Click a row to bring its window (terminal, editor or the agent's app) forward.
+
+- Read from local logs: `~/.claude/projects` and `~/.codex/sessions`. The logs are watched with macOS file events, so changes show within about a second. Prompts, replies and tool output are never read.
+- **Several Claude accounts:** `~/.claude-<name>` profiles opened with `CLAUDE_CONFIG_DIR` are read as separate accounts, each in its own “Claude · Name” section with its own quota.
+- **Today summary:** A separate card below the quotas with today's tokens, working time, sessions and busiest project.
+- Providers don't publish remaining token counts; what's left is in the percentages. Waiting for permission is inferred: a normally instant tool whose result is late means a permission prompt; terminal commands can't be told apart this way.
 
 ### Worship
 
@@ -156,7 +168,7 @@ Subscriptions, bills and installments. You enter the renewal date once; later da
 
 ## Tools
 
-They are not dashboard modules. Open them from Settings › Tools or by right-clicking the menu bar icon.
+They are not dashboard modules. Open them from the panel's Tools tab, Settings › Tools or by right-clicking the menu bar icon.
 
 ### Downloader
 
@@ -218,6 +230,7 @@ The app is **not** sandboxed. Everything it reads is listed here:
 | --- | --- | --- |
 | Claude quota | Asked of the `claude` CLI; fallback `~/Library/Application Support/Claude/plan-usage-history.json` | Neither the Keychain nor chats are read |
 | Codex quota | Asked of `codex app-server` | `auth.json`, the session directory and chat bodies are not read |
+| Agent sessions | `~/.claude*/projects`, `~/.codex/sessions` | Only token counts, times, folder/branch names, session titles and pending tool names; prompts and replies are not read |
 | Grok quota | `~/.grok/auth.json` | Written back to the same file when the token is refreshed. Cookies and the console.x.ai management key are not requested |
 | Prayer times | `api.aladhan.com` once a city is chosen | No request until coordinates are chosen |
 | Calendar | EventKit after pressing the button | Not accessed without permission |
@@ -264,7 +277,7 @@ Tabs and menu bar icons are derived from the `ModuleKind` registry in `Sources/M
 **Notes:**
 
 - Selection travels as a `DetailTarget` and is stored in the form `"usage/claude"`. Old records (`"prayer"`, a bare quota id) still resolve. Each module's last viewed page is remembered separately.
-- The Settings window uses a sidebar and search: App (General, Appearance, Notifications, Keep awake), Modules, Tools (Downloader, Ports, Homebrew, Sound, Updates), About and What's New.
+- The Settings window uses a collapsible sidebar and search: App (General, Features, Permissions, Menu bar, Notifications), Personal (Focus, Prayer, Health, Payments), Tools (Quotas, Calendar, Keep awake, Window switcher, Displays, Sound, Video downloader, Ports, Homebrew, Updates) and Information (About, What's New). Every page shares one layout of icon rows and cards.
 - The detail window's height follows the selected page's natural size and is capped by the screen, at 440 pt at most. A page that exceeds the cap scrolls internally.
 - The bundle's development region is marked `tr`; this does not lock the runtime language.
 
@@ -329,9 +342,9 @@ Written by **Tahsin Sungur** · [sungur.dev](https://sungur.dev) · [@tahsingibi
 License: [MIT](LICENSE)
 ## Feature hub and localization resources
 
-Settings now groups Essentials, Work & energy, Personal and Tools. The Features page offers individual module switches and Work, Daily life and Minimal presets. Disabled modules stop loading and disappear from panel navigation and the settings sidebar; settings search and the hub still let you configure them. Today always stays enabled.
+Settings groups App, Personal, Tools and Information. The Features page offers individual module switches and Work, Daily life and Minimal presets. Disabled modules stop loading and disappear from panel navigation and the settings sidebar; settings search and the hub still let you configure them. Today always stays enabled.
 
-Appearance → Panel layout saves module order and a compact panel option. The panel groups Board, Sound, Keep awake and Tools, with descriptive utility cards. Permissions explains access and links to the related settings without requesting access automatically. Reopening the app brings the Features window forward.
+Menu bar → Panel tabs saves the order and visibility of the panel's six tabs: Personal, Quotas, Calendar, System (Keep awake, Displays, Sound, Power), Tools (Video downloader, Homebrew, Updates, Ports, Cleaning mode) and Controls. Permissions explains access and links to the related settings without requesting access automatically. Reopening the app brings the Features window forward.
 
 Editable translations and native permission descriptions live in `Resources/en.lproj` and `Resources/tr.lproj`. Language changes apply immediately; macOS chooses the language for its permission dialogs. `python3 scripts/localize.py --write` adds missing literal L/Lf entries while preserving translator edits. Prefer positional Lf placeholders to Swift interpolation for new dynamic copy. Context keys (`English | Türkçe`) distinguish identical English text with different Turkish meanings.
 
@@ -344,7 +357,7 @@ The checks cover older settings, module ordering and persistence, duplicate/stal
 
 ## Window switcher and display brightness
 
-Enable the switcher from Settings → Work & energy → Window switcher. The default global shortcut is Control-Option-Tab; Option-Tab and Control-Shift-Space are alternatives. It preserves macOS Command-Tab. Navigate with Tab/Shift-Tab or arrows, press Return to activate, and Escape to dismiss. Search by app or window name. Three layouts are available: previews, large icons and a simple list.
+Enable the switcher from Settings → Tools → Window switcher. The default global shortcut is Control-Option-Tab; Option-Tab and Control-Shift-Space are alternatives. It preserves macOS Command-Tab. Navigate with Tab/Shift-Tab or arrows, press Return to activate, and Escape to dismiss. Search by app or window name. Three layouts are available: previews, large icons and a simple list.
 
 Without Accessibility access it lists running apps. With access it lists and restores individual windows, including minimized windows. Preview images additionally require Screen Recording access, requested only through the permission button. Images stay in memory and are cleared when the panel closes; minimized windows use app icons. Current-display and windowless-app filters are available. The feature starts disabled.
 
