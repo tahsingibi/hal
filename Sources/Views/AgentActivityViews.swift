@@ -101,11 +101,14 @@ struct AgentModelUsageList: View {
     }
 }
 
-// MARK: - Oturumlar sayfası
+// MARK: - Oturumlar kartı
 
-/// Hangi ajanın hangi oturumu, hangi işte, ne zamandır çalışıyor.
-struct AgentSessionsView: View {
+/// Hangi ajanın hangi oturumu, hangi işte, ne zamandır çalışıyor. Kotalar
+/// sayfasının en üstünde durur: çalışanlar hep görünür, son 24 saattekilerin
+/// ilk üçü görünür, gerisi tek tıkla açılır.
+struct AgentLiveCard: View {
     @EnvironmentObject private var store: AppStore
+    @State private var expanded = false
 
     private var sessions: [AgentSession] {
         store.agentActivity.sessions.filter { session in
@@ -119,65 +122,66 @@ struct AgentSessionsView: View {
         let all = sessions
         let active = all.filter { $0.isWorking(at: now) }
         let recent = all.filter { !$0.isWorking(at: now) && now.timeIntervalSince($0.lastActivity) < 24 * 3600 }
-        VStack(alignment: .leading, spacing: 14) {
-            summary(active: active, now: now)
-            if all.isEmpty {
+        let shownRecent = expanded ? Array(recent.prefix(15)) : Array(recent.prefix(3))
+        VStack(alignment: .leading, spacing: 8) {
+            header(active: active)
+            if all.isEmpty || (active.isEmpty && recent.isEmpty) {
                 Text(store.agentActivity.updatedAt == .distantPast
                      ? L("Oturumlar okunuyor…", "Reading sessions…")
-                     : L("Son 7 günde Claude Code ya da Codex oturumu bulunamadı.", "No Claude Code or Codex sessions in the last 7 days."))
-                    .font(.system(size: 12))
+                     : L("Son 24 saatte Claude Code ya da Codex oturumu yok.", "No Claude Code or Codex sessions in the last 24 hours."))
+                    .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
             }
-            if !active.isEmpty {
-                section(L("Şu an çalışan", "Working now"), active, now: now)
-            }
-            if !recent.isEmpty {
-                section(L("Son 24 saat", "Last 24 hours"), Array(recent.prefix(12)), now: now)
-            }
-            Text(L("Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.",
-                   "Read from local session logs; prompts and replies are never read."))
-                .font(.system(size: 10.5))
-                .foregroundStyle(.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func summary(active: [AgentSession], now: Date) -> some View {
-        let claude = active.filter { $0.provider == .claude }.count
-        let codex = active.filter { $0.provider == .codex }.count
-        return HStack(spacing: 8) {
-            Circle()
-                .fill(active.isEmpty ? Color.secondary.opacity(0.4) : Color.green)
-                .frame(width: 8, height: 8)
-            Text(active.isEmpty
-                 ? L("Şu an çalışan oturum yok", "No session is working right now")
-                 : Lf("%1$d oturum çalışıyor", "%1$d sessions working", active.count))
-                .font(.system(size: 13, weight: .semibold))
-            Spacer(minLength: 4)
-            if claude > 0 { countChip("Claude \(claude)") }
-            if codex > 0 { countChip("Codex \(codex)") }
-        }
-    }
-
-    private func countChip(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1.5)
-            .background(Color.primary.opacity(0.07), in: Capsule())
-    }
-
-    private func section(_ title: String, _ items: [AgentSession], now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
+            let rows = active + shownRecent
             VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, session in
-                    if index > 0 { Divider().opacity(0.35) }
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, session in
+                    if index > 0 { Divider().opacity(0.3) }
                     AgentSessionRow(session: session, now: now)
-                        .padding(.vertical, 7)
+                        .padding(.vertical, 6)
+                }
+            }
+            if recent.count > 3 {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(expanded ? L("Daha az göster", "Show less")
+                                      : Lf("%1$d oturum daha", "%1$d more sessions", min(recent.count, 15) - 3))
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                            .imageScale(.small)
+                    }
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.04)))
+        .help(L("Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.",
+                "Read from local session logs; prompts and replies are never read."))
+    }
+
+    private func header(active: [AgentSession]) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "waveform.path.ecg")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+            Text(L("Oturumlar", "Sessions"))
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            if active.isEmpty {
+                Text(L("çalışan yok", "none working"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.tertiary)
+            } else {
+                HStack(spacing: 4) {
+                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                    Text(Lf("%1$d çalışıyor", "%1$d working", active.count))
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(.green)
                 }
             }
         }

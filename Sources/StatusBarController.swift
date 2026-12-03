@@ -222,7 +222,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             .store(in: &cancellables)
 
         store.$settings
-            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
+            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.menuBarStyle.rawValue)-\($0.menuBarShowsQuota)-\($0.menuBarShowsPrayer)-\($0.menuBarShowsAgents)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
             .removeDuplicates()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -233,6 +233,11 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             .store(in: &cancellables)
 
         store.$now
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.refreshExtras() }
+            .store(in: &cancellables)
+
+        store.$agentActivity
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.refreshExtras() }
             .store(in: &cancellables)
@@ -366,6 +371,27 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             extra.tickerHost?.frame = button.bounds
             button.setAccessibilityLabel(group?.name ?? "Hâl")
             button.setAccessibilityValue(spec.title)
+        } else if extra.id == BrandIcon.appItemID && store.settings.menuBarStyle == .single {
+            // Tek öğe: Hâl simgesi ve yanında kısa özet; çalışan ajan varsa başta yeşil nokta.
+            let digest = store.menuBarDigest
+            button.image = BrandIcon.app.templateImage(size: 16)
+            button.imageScaling = NSImageScaling(rawValue: 0)!
+            button.imageHugsTitle = true
+            let font = NSFont.menuBarFont(ofSize: 0)
+            let title = NSMutableAttributedString()
+            if digest.agentsWorking > 0 {
+                title.append(NSAttributedString(string: " ●", attributes: [
+                    .font: NSFont.systemFont(ofSize: font.pointSize * 0.7), .foregroundColor: NSColor.systemGreen,
+                    .baselineOffset: 1
+                ]))
+            }
+            if !digest.parts.isEmpty {
+                title.append(NSAttributedString(string: " " + digest.parts.joined(separator: "  ·  "), attributes: [.font: font]))
+            }
+            button.attributedTitle = title
+            extra.item.length = NSStatusItem.variableLength
+            button.setAccessibilityLabel("Hâl")
+            button.setAccessibilityValue(digest.parts.joined(separator: ", "))
         } else {
             button.image = icon(for: extra.id).templateImage(size: 16)
             button.imageScaling = NSImageScaling(rawValue: 0)!
@@ -384,7 +410,10 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private func spec(for id: String) -> (title: String, tooltip: String) {
         if id == BrandIcon.appItemID {
-            return ("", "Hâl")
+            guard store.settings.menuBarStyle == .single else { return ("", "Hâl") }
+            let digest = store.menuBarDigest
+            let tooltip = (["Hâl"] + digest.tooltip).joined(separator: "\n")
+            return (digest.parts.joined(separator: "  ·  "), tooltip)
         }
         if id == MenuBarSummary.id {
             return summarySpec()

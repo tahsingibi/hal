@@ -60,11 +60,7 @@ struct DetailPopoverView: View {
         case .focus:
             FocusModuleView()
         case .usage:
-            if page.item == "sessions" {
-                AgentSessionsView()
-            } else {
-                QuotaOverviewView(onSettings: onSettings)
-            }
+            QuotaOverviewView(onSettings: onSettings)
         case .prayer:
             prayerBody
         case .calendar:

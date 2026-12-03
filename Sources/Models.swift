@@ -127,6 +127,23 @@ struct CustomProvider: Identifiable, Codable, Equatable, Hashable, Sendable {
 }
 
 /// Menü çubuğundaki bir ikona tıklayınca ne açılsın?
+/// Menü çubuğunda Hâl'in nasıl durduğu.
+enum MenuBarStyle: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// Tek Hâl öğesi; yanında seçilen kısa okumalar.
+    case single
+    /// Her kota ve namaz vakti ayrı öğe (eski görünüm).
+    case separate
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .single: return L("Tek öğe", "One item")
+        case .separate: return L("Ayrı öğeler", "Separate items")
+        }
+    }
+}
+
 enum MenuBarClickTarget: String, Codable, CaseIterable, Identifiable, Sendable {
     /// Hangi ikona basılırsa basılsın pano açılır.
     case today
@@ -178,6 +195,11 @@ struct AppSettings: Codable, Equatable, Sendable {
     var mirrorToOtherDisplays: Bool = false
     /// Açıkken kota ikonları tek bir özet ikonda toplanır.
     var menuBarCollapsed: Bool = true
+    var menuBarStyle: MenuBarStyle = .single
+    /// Tek öğede gösterilecek okumalar.
+    var menuBarShowsQuota: Bool = true
+    var menuBarShowsPrayer: Bool = true
+    var menuBarShowsAgents: Bool = true
     var menuBarClickOpens: MenuBarClickTarget = .today
     var notifyPrayer: Bool = false
     /// Vakitten kaç dakika önce bildirilsin; 0 ise vaktin tam saatinde.
@@ -281,6 +303,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         case wakeIndefinite, wakeTimerEnabled, wakeTimerMinutes, wakeUntil
         case wakeWhileApps, wakeWhilePowerOrDisplay, wakeWhileLidClosed
         case menuBarVisible, menuBarHidden, mirrorToOtherDisplays, menuBarCollapsed, menuBarClickOpens
+        case menuBarStyle, menuBarShowsQuota, menuBarShowsPrayer, menuBarShowsAgents
         case notifyPrayer, notifyPrayerMinutes
         case notifyQuotaReset, notifyQuotaThreshold, notifyQuotaThresholdPercent
         case disabledModules, displayName, cleaningTitle, cleaningHint, cleaningKeepScreenVisible
@@ -332,6 +355,10 @@ struct AppSettings: Codable, Equatable, Sendable {
         }
         mirrorToOtherDisplays = try c.decodeIfPresent(Bool.self, forKey: .mirrorToOtherDisplays) ?? false
         menuBarCollapsed = try c.decodeIfPresent(Bool.self, forKey: .menuBarCollapsed) ?? true
+        menuBarStyle = try c.decodeIfPresent(MenuBarStyle.self, forKey: .menuBarStyle) ?? .single
+        menuBarShowsQuota = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsQuota) ?? true
+        menuBarShowsPrayer = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsPrayer) ?? true
+        menuBarShowsAgents = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsAgents) ?? true
         menuBarClickOpens = try c.decodeIfPresent(MenuBarClickTarget.self, forKey: .menuBarClickOpens) ?? .today
         notifyPrayer = try c.decodeIfPresent(Bool.self, forKey: .notifyPrayer) ?? false
         notifyPrayerMinutes = try c.decodeIfPresent(Int.self, forKey: .notifyPrayerMinutes) ?? 10
@@ -407,6 +434,10 @@ struct AppSettings: Codable, Equatable, Sendable {
         try c.encode(menuBarVisible, forKey: .menuBarVisible)
         try c.encode(mirrorToOtherDisplays, forKey: .mirrorToOtherDisplays)
         try c.encode(menuBarCollapsed, forKey: .menuBarCollapsed)
+        try c.encode(menuBarStyle, forKey: .menuBarStyle)
+        try c.encode(menuBarShowsQuota, forKey: .menuBarShowsQuota)
+        try c.encode(menuBarShowsPrayer, forKey: .menuBarShowsPrayer)
+        try c.encode(menuBarShowsAgents, forKey: .menuBarShowsAgents)
         try c.encode(menuBarClickOpens, forKey: .menuBarClickOpens)
         try c.encode(notifyPrayer, forKey: .notifyPrayer)
         try c.encode(notifyPrayerMinutes, forKey: .notifyPrayerMinutes)

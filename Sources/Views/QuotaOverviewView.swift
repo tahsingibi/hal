@@ -10,6 +10,10 @@ struct QuotaOverviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if store.settings.claudeEnabled || store.settings.codexEnabled {
+                AgentLiveCard()
+                    .padding(.bottom, 14)
+            }
             ForEach(Array(store.quotas.enumerated()), id: \.element.id) { index, group in
                 if index > 0 {
                     Divider().opacity(0.4).padding(.vertical, 12)
