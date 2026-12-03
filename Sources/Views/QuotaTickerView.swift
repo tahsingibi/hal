@@ -43,79 +43,35 @@ final class QuotaTickerHost: NSHostingView<QuotaTickerView> {
 
 // MARK: - Tek öğe menü çubuğu
 
-@MainActor final class MenuBarDigestModel: ObservableObject {
-    @Published var digest = AppStore.MenuBarDigest()
-}
-
 /// Menü çubuğundaki tek Hâl öğesi: ajan durumu noktası, sırayla dönen kota
 /// okuması (sağlayıcı logosu ve yüzdesi) ve Hâl logosuyla sıradaki vakit. Hepsi
 /// tek bir öğede, menü çubuğu metniyle aynı boyda ve renkte durur.
+///
+/// Değer doğrudan verilir (gözlenen bir model yerine): öğenin genişliği yeni
+/// içerikle aynı anda ölçülür, içerik değişince parçalar üst üste binmez.
 struct MenuBarDigestView: View {
-    @ObservedObject var model: MenuBarDigestModel
+    var digest: AppStore.MenuBarDigest
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulse = false
 
     var body: some View {
-        let digest = model.digest
         HStack(spacing: 7) {
-            switch digest.agents {
-            case .idle:
-                EmptyView()
-            case .working:
-                Circle().fill(Color.green).frame(width: 6, height: 6)
-            case .attention:
-                // Ajan senden yanıt bekliyor: menü çubuğunda göze çarpan turuncu etiket.
-                HStack(spacing: 3) {
-                    Image(systemName: attentionSymbol(digest.attention))
-                        .font(.system(size: 10.5, weight: .bold))
-                    Text(attentionWord(digest.attention))
-                        .font(.system(size: 11.5, weight: .semibold))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .frame(height: 17)
-                .background(Capsule().fill(Color.orange))
-                .opacity(pulse ? 0.7 : 1)
-                .onAppear {
-                    guard !reduceMotion else { return }
-                    withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
-                }
-                .onDisappear { pulse = false }
-            }
+            AgentStatusDot(state: digest.agents, attention: digest.attention)
             if let quota = digest.quota {
-                ZStack {
-                    segment(icon: quota.icon.templateImage(size: 15), text: quota.text)
-                        .id(quota.id)
-                        .transition(reduceMotion ? .opacity : .asymmetric(
-                            insertion: .move(edge: .bottom).combined(with: .opacity),
-                            removal: .move(edge: .top).combined(with: .opacity)))
-                }
-                .clipped()
-                .animation(.easeInOut(duration: reduceMotion ? 0.12 : 0.28), value: quota.id)
+                segment(icon: quota.icon.templateImage(size: 15), text: quota.text)
+                    .id(quota.id)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .top).combined(with: .opacity)))
             }
             segment(icon: BrandIcon.app.templateImage(size: 15), text: digest.prayer)
         }
         .padding(.horizontal, 4)
         .frame(height: 22)
+        .clipped()
+        .animation(.easeInOut(duration: reduceMotion ? 0.12 : 0.28), value: digest.quota?.id)
         .foregroundStyle(.primary)
         .fixedSize()
         .accessibilityHidden(true)
-    }
-
-    private func attentionSymbol(_ attention: AgentAttention?) -> String {
-        switch attention {
-        case .plan: return "list.bullet.clipboard.fill"
-        case .permission: return "hand.raised.fill"
-        default: return "questionmark.bubble.fill"
-        }
-    }
-
-    private func attentionWord(_ attention: AgentAttention?) -> String {
-        switch attention {
-        case .plan: return L("Plan", "Plan")
-        case .permission: return L("İzin", "Allow")
-        default: return L("Soru", "Question")
-        }
     }
 
     private func segment(icon: NSImage, text: String?) -> some View {
@@ -125,8 +81,41 @@ struct MenuBarDigestView: View {
                 Text(text)
                     .font(.system(size: 13))
                     .monospacedDigit()
-                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .fixedSize()
             }
+        }
+    }
+}
+
+/// Ajan durumu: çalışırken yeşil nokta; senden yanıt beklerken (soru, plan
+/// onayı, izin) içinde soru işareti olan, yavaşça nabız atan turuncu nokta.
+private struct AgentStatusDot: View {
+    let state: AppStore.MenuBarDigest.AgentState
+    let attention: AgentAttention?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        switch state {
+        case .idle:
+            EmptyView()
+        case .working:
+            Circle().fill(Color.green).frame(width: 7, height: 7)
+        case .attention:
+            ZStack {
+                Circle().fill(Color.orange)
+                Text(attention == .permission ? "!" : "?")
+                    .font(.system(size: 8.5, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 12, height: 12)
+            .scaleEffect(pulse ? 1 : 0.86)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { pulse = true }
+            }
+            .onDisappear { pulse = false }
         }
     }
 }

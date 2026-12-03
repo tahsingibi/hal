@@ -10,11 +10,8 @@
 "%1$@ did not quit. You can force stop it." = "%1$@ did not quit. You can force stop it.";
 "%1$@ dose" = "%1$@ dose";
 "%1$@ has begun. (%2$@)" = "%1$@ has begun. (%2$@)";
-"%1$@ is asking you a question" = "%1$@ is asking you a question";
 "%1$@ is available again." = "%1$@ is available again.";
 "%1$@ is used by another app. Record a different shortcut." = "%1$@ is used by another app. Record a different shortcut.";
-"%1$@ is waiting for permission" = "%1$@ is waiting for permission";
-"%1$@ is waiting for plan approval" = "%1$@ is waiting for plan approval";
 "%1$@ left" = "%1$@ left";
 "%1$@ not found." = "%1$@ not found.";
 "%1$@ ports will close." = "%1$@ ports will close.";
@@ -81,14 +78,13 @@
 "4h" = "4h";
 "5 minutes before" = "5 minutes before";
 "8h" = "8h";
-"A green dot while Claude Code or Codex works, a pulsing orange one while it waits for you." = "A green dot while Claude Code or Codex works, a pulsing orange one while it waits for you.";
+"A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval." = "A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval.";
 "A macOS update is installed. Your Mac may restart and ask for a password." = "A macOS update is installed. Your Mac may restart and ask for a password.";
 "A notification arrives at the time you choose. Tapping it opens the End of day page, where you can fix missed prayer, med, and workout marks." = "A notification arrives at the time you choose. Tapping it opens the End of day page, where you can fix missed prayer, med, and workout marks.";
 "A quick tap switches without flashing the panel." = "A quick tap switches without flashing the panel.";
 "A reset renews the Codex session and weekly limits at once. Codex reads your resets with its own sign-in, which Hâl never reads." = "A reset renews the Codex session and weekly limits at once. Codex reads your resets with its own sign-in, which Hâl never reads.";
 "A separate shortcut for every app’s windows in any layout." = "A separate shortcut for every app’s windows in any layout.";
 "A small indicator appears in the corner instead of the blackout; the title and note still show." = "A small indicator appears in the corner instead of the blackout; the title and note still show.";
-"AI" = "AI";
 "About" = "About";
 "About the mixer" = "About the mixer";
 "Accessibility" = "Accessibility";
@@ -113,7 +109,6 @@
 "All apps" = "All apps";
 "All rows are hidden. You can turn them back on in Settings > Appearance." = "All rows are hidden. You can turn them back on in Settings > Appearance.";
 "All windows" = "All windows";
-"Allow" = "Allow";
 "Allow Hâl in System Settings > Privacy & Security > Calendars." = "Allow Hâl in System Settings > Privacy & Security > Calendars.";
 "Also available via right-click on the menu bar icon → Tools > Open ports." = "Also available via right-click on the menu bar icon → Tools > Open ports.";
 "Also show on other displays’ menu bars" = "Also show on other displays’ menu bars";
@@ -540,7 +535,6 @@
 "Notification settings" = "Notification settings";
 "Notifications" = "Notifications";
 "Notify when a quota resets" = "Notify when a quota resets";
-"Notify when an agent waits for you" = "Notify when an agent waits for you";
 "Now" = "Now";
 "Nutrition" = "Nutrition";
 "Nutrition goal" = "Nutrition goal";
@@ -587,7 +581,6 @@
 "Personal status board" = "Personal status board";
 "Pin search with S" = "Pin search with S";
 "Place last" = "Place last";
-"Plan" = "Plan";
 "Playing audio" = "Playing audio";
 "Pointer display" = "Pointer display";
 "Port %1$d will free." = "Port %1$d will free.";
@@ -618,7 +611,6 @@
 "Protein quick add" = "Protein quick add";
 "Providers" = "Providers";
 "Qatar" = "Qatar";
-"Question" = "Question";
 "Quit | Çık" = "Quit";
 "Quit | Çıkış" = "Quit";
 "Quota icons are managed in Settings › Quotas." = "Quota icons are managed in Settings › Quotas.";
@@ -855,7 +847,6 @@
 "Welcome to Hâl" = "Welcome to Hâl";
 "What's New" = "What's New";
 "When" = "When";
-"When Claude Code or Codex asks you a question, waits for plan approval or needs permission for a tool." = "When Claude Code or Codex asks you a question, waits for plan approval or needs permission for a tool.";
 "When off, your normal energy settings apply." = "When off, your normal energy settings apply.";
 "When time begins" = "When time begins";
 "Which modules would you like to start with?" = "Which modules would you like to start with?";

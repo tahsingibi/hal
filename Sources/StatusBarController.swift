@@ -9,8 +9,8 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         let item: NSStatusItem
         let ticker = QuotaTickerModel()
         var tickerHost: QuotaTickerHost?
-        let digest = MenuBarDigestModel()
         var digestHost: MenuBarDigestHost?
+        var lastDigest: AppStore.MenuBarDigest?
         init(id: String, item: NSStatusItem) {
             self.id = id
             self.item = item
@@ -382,16 +382,19 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             // Tek öğe: ajan noktası, dönen kota ve Hâl logosuyla vakit tek görünümde.
             let digest = store.menuBarDigest
             button.image = nil; button.title = ""; button.attributedTitle = NSAttributedString()
-            if extra.digest.digest != digest { extra.digest.digest = digest }
             if extra.digestHost == nil {
-                let host = MenuBarDigestHost(rootView: MenuBarDigestView(model: extra.digest))
-                host.autoresizingMask = [.width, .height]
+                let host = MenuBarDigestHost(rootView: MenuBarDigestView(digest: digest))
                 button.addSubview(host)
                 extra.digestHost = host
+            } else if extra.lastDigest != digest {
+                extra.digestHost?.rootView = MenuBarDigestView(digest: digest)
             }
-            let width = ceil(extra.digestHost?.fittingSize.width ?? 24)
-            extra.item.length = max(24, width)
-            extra.digestHost?.frame = NSRect(x: 0, y: 0, width: max(24, width), height: button.bounds.height)
+            extra.lastDigest = digest
+            // Genişlik yeni içerikten ölçülür; öğe ve görünüm aynı genişlikte tutulur.
+            extra.digestHost?.layoutSubtreeIfNeeded()
+            let width = max(24, ceil(extra.digestHost?.fittingSize.width ?? 24))
+            if extra.item.length != width { extra.item.length = width }
+            extra.digestHost?.frame = NSRect(x: 0, y: 0, width: width, height: max(22, button.bounds.height))
             button.setAccessibilityLabel("Hâl")
             button.setAccessibilityValue(digest.tooltip.joined(separator: ", "))
         } else {
