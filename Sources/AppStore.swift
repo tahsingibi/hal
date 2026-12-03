@@ -24,6 +24,9 @@ final class AppStore: ObservableObject {
     @Published var agentActivity = AgentActivitySnapshot()
     private var activityTimer: Timer?
     private var activityRunning = false
+    /// Okuma sürerken yeni bir yazı geldiyse okuma bitince bir kez daha bakılır.
+    private var activityRerun = false
+    private var logWatcher: AgentLogWatcher?
     /// Display-only rotation; never changes the Today board’s best-quota metric.
     var menuBarQuotaID: String?
     var rotatingQuota: QuotaGroup? {
@@ -1509,6 +1512,13 @@ final class AppStore: ObservableObject {
     /// Günlükler yalnızca eklenen kısımlarıyla okunur; tarama ucuzdur. Panel
     /// açıkken "çalışıyor" durumu güncel kalsın diye daha sık bakılır.
     private func startActivityTimer() {
+        if logWatcher == nil {
+            let watcher = AgentLogWatcher { [weak self] in
+                Task { @MainActor in await self?.refreshActivity() }
+            }
+            watcher.start()
+            logWatcher = watcher
+        }
         activityTimer?.invalidate()
         let interval: TimeInterval = expanded ? 15 : 60
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
@@ -1520,13 +1530,16 @@ final class AppStore: ObservableObject {
     }
 
     func refreshActivity() async {
-        guard settings.isModuleEnabled(.usage), settings.claudeEnabled || settings.codexEnabled,
-              !activityRunning else { return }
+        guard settings.isModuleEnabled(.usage), settings.claudeEnabled || settings.codexEnabled else { return }
+        guard !activityRunning else { activityRerun = true; return }
         activityRunning = true
-        defer { activityRunning = false }
-        let snapshot = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
-        agentActivity = snapshot
-        await notifyAgentAttention(snapshot)
+        repeat {
+            activityRerun = false
+            let snapshot = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
+            if snapshot != agentActivity { agentActivity = snapshot }
+            await notifyAgentAttention(snapshot)
+        } while activityRerun
+        activityRunning = false
     }
 
     /// Bir ajan soru sorduğunda ya da onay beklediğinde bir kez bildirir.
