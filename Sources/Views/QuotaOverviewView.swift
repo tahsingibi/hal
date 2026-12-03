@@ -53,6 +53,9 @@ private struct QuotaProviderSection: View {
                 if let credits = group.resetCredits {
                     CodexResetCreditsView(credits: credits, now: now, accent: accent)
                 }
+                if group.kind == .claude || group.kind == .codex {
+                    AgentModelUsageList(provider: group.kind)
+                }
                 caption
             case .loading:
                 ProgressView().controlSize(.small)

@@ -2,6 +2,7 @@
 
 " and " = " ve ";
 "%1$@ %2$d%%" = "%1$@ %%%2$d";
+"%1$@ ago" = "%1$@ önce";
 "%1$@ brightness" = "%1$@ parlaklığı";
 "%1$@ credits" = "%1$@ kredi";
 "%1$@ crossed the threshold.%2$@" = "%1$@ eşiği aştı.%2$@";
@@ -17,12 +18,15 @@
 "%1$@ quota did not respond in %2$d seconds." = "%1$@ kotası %2$d saniyede yanıt vermedi.";
 "%1$@ quota reset" = "%1$@ kotası sıfırlandı";
 "%1$@ stopped." = "%1$@ durduruldu.";
+"%1$@ tokens in 7 days" = "7 günde %1$@ token";
 "%1$@ used" = "%1$@ kullanıldı";
 "%1$@ will renew" = "%1$@ yenilenecek";
 "%1$@ · %2$@" = "%1$@ · %2$@";
+"%1$@ · %2$@ in the session window, %3$@ today, %4$@ in 7 days. Read from cache (7 days): %5$@. Last used: %6$@." = "%1$@ · oturum penceresinde %2$@, bugün %3$@, 7 günde %4$@ token. Önbellekten okunan (7 gün): %5$@. Son kullanım: %6$@.";
 "%1$@ · %2$@ left" = "%1$@ · %2$@ kaldı";
 "%1$@ — stop" = "%1$@ — kapat";
 "%1$@: %2$@" = "%1$@: %2$@";
+"%1$@: %2$@ tokens (%3$@ from cache)" = "%1$@: %2$@ token (önbellekten %3$@)";
 "%1$@: loading…" = "%1$@: yükleniyor…";
 "%1$d W max." = "%1$d W maks.";
 "%1$d active" = "%1$d etkin";
@@ -40,6 +44,7 @@
 "%1$d port will close." = "%1$d portu boşalır.";
 "%1$d ports · %2$d programs" = "%1$d port · %2$d program";
 "%1$d records deleted." = "%1$d kayıt silindi.";
+"%1$d sessions working" = "%1$d oturum çalışıyor";
 "%1$d updates" = "%1$d güncelleme";
 "%1$d values moved, %2$d records could not be read." = "%1$d değer taşındı, %2$d kayıt okunamadı.";
 "%1$d values moved." = "%1$d değer taşındı.";
@@ -401,7 +406,9 @@
 "Language, startup and personal preferences." = "Dil, başlangıç ve kişisel tercihler.";
 "Large" = "Büyük";
 "Large icons" = "Büyük simgeler";
+"Last 24 hours" = "Son 24 saat";
 "Last 7 days" = "Son 7 gün";
+"Last activity: %1$@" = "Son etkinlik: %1$@";
 "Last checked: %1$@" = "Son denetleme: %1$@";
 "Last error: %1$@" = "Son hata: %1$@";
 "Last seven days" = "Son yedi gün";
@@ -451,6 +458,7 @@
 "Minimal" = "Sade";
 "Minimal previews" = "Sade önizlemeler";
 "Minimized windows" = "Küçültülmüş pencereler";
+"Models" = "Modeller";
 "Modules" = "Modüller";
 "Modules: %1$@" = "Modüller: %1$@";
 "Monthly" = "Aylık";
@@ -475,6 +483,7 @@
 "Next payment" = "Sıradaki ödeme";
 "Next prayer" = "Sıradaki vakit";
 "Next renewal: %1$@ · %2$d days" = "Sıradaki yenileme: %1$@ · %2$d gün";
+"No Claude Code or Codex sessions in the last 7 days." = "Son 7 günde Claude Code ya da Codex oturumu bulunamadı.";
 "No Claude session" = "Claude oturumu yok";
 "No Codex session" = "Codex oturumu yok";
 "No apps playing audio" = "Şu an ses çalan uygulama yok";
@@ -496,6 +505,7 @@
 "No results" = "Sonuç bulunamadı";
 "No screen capture while switching from these apps, and no previews of their windows." = "Bu uygulamalardan geçiş yaparken ekran yakalanmaz. Bu uygulamaların pencereleri de yakalanmaz.";
 "No services" = "Servis yok";
+"No session is working right now" = "Şu an çalışan oturum yok";
 "No source for %1$@" = "%1$@ için kaynak yok";
 "No updates." = "Yeni güncelleme yok.";
 "No windows found" = "Pencere bulunamadı";
@@ -596,6 +606,8 @@
 "Quotas" = "Kotalar";
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase ve benzeri sunucular";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "grok’un kendi fatura ucundan okunur; oturum ~/.grok/auth.json.";
+"Read from local session logs; prompts and replies are never read." = "Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.";
+"Reading sessions…" = "Oturumlar okunuyor…";
 "Reads upcoming events. Used by the Calendar module." = "Yaklaşan olayları okur. Takvim modülü kullanır.";
 "Recorded. Hâl handles this macOS shortcut while the switcher is enabled." = "Kaydedildi. Bu macOS kısayolu, değiştirici açıkken Hâl tarafından yönetilir.";
 "Recurring payments" = "Düzenli ödemeler";
@@ -654,6 +666,7 @@
 "Session" = "Oturum";
 "Session (%1$d hours)" = "Oturum (%1$d saat)";
 "Session (5 hours)" = "Oturum (5 saat)";
+"Sessions" = "Oturumlar";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Set, tekrar ve ağırlık kaydı bilerek yok: menü çubuğu penceresi bunun için dar ve girişi her gün yapmak sürdürülemez. Burada tutulan soru şu — bugün ne var, yaptım mı, kaç gündür sürüyor.";
 "Settings" = "Ayarlar";
 "Settings › Prayer" = "Ayarlar › İbadet";
@@ -755,6 +768,7 @@
 "Tunisia" = "Tunus";
 "Turn on workout, meds & supplements, or nutrition tracking in Settings > Health." = "Antrenman, ilaç/takviye veya beslenme takibini Ayarlar > Sağlık’tan aç.";
 "Umm al-Qura (Makkah)" = "Ümmül-Kura (Mekke)";
+"Unknown model" = "Bilinmeyen model";
 "Unlimited" = "Sınırsız";
 "Unlock" = "Kilidi aç";
 "Unmute" = "Sesi aç";
@@ -762,6 +776,7 @@
 "Until full" = "Dolmasına";
 "Until…" = "Saate kadar…";
 "Untitled" = "Başlıksız";
+"Untitled session" = "Adsız oturum";
 "Update Homebrew packages…" = "Homebrew paketlerini güncelle…";
 "Update now" = "Şimdi güncelle";
 "Update skipped" = "güncelleme atlandı";
@@ -785,6 +800,7 @@
 "Used in the board greeting." = "Panodaki selamlamada kullanılır.";
 "Used to block input during Cleaning mode and to list and focus individual windows in the switcher." = "Temizlik modunda girişleri engellemek ve pencere değiştiricide pencereleri listeleyip öne getirmek için kullanılır.";
 "Version, data sources and diagnostics." = "Sürüm, veri kaynakları ve tanılama.";
+"Very close to the limit" = "Limite çok yakın";
 "Video (MP4)" = "Video (MP4)";
 "Video downloader" = "Video indirici";
 "Video link" = "Video bağlantısı";
@@ -826,6 +842,8 @@
 "Without it cleaning mode won’t start, so you can’t get stuck with a locked keyboard." = "İzin olmadan temizlik modu başlamaz; böylece açılamayan bir klavyeyle kalmazsın.";
 "Work" = "Çalışma";
 "Work apps" = "Çalışma uygulamaları";
+"Working now" = "Şu an çalışan";
+"Working · %1$@" = "Çalışıyor · %1$@";
 "Working…" = "İşlem sürüyor…";
 "Workout" = "Antrenman";
 "Workout tracking" = "Antrenman takibi";
@@ -855,6 +873,7 @@
 "grok command not found. Install Grok, then run grok login in Terminal." = "grok komutu bulunamadı. Grok’u yükle, sonra Terminal’de grok login çalıştır.";
 "in %1$d days" = "%1$d gün sonra";
 "in 1 day" = "1 gün sonra";
+"just now" = "az önce";
 "lid" = "kapak";
 "loading" = "yükleniyor";
 "location not chosen" = "konum seçilmedi";
@@ -875,6 +894,7 @@
 "python3 not found" = "python3 bulunamadı";
 "ready" = "hazır";
 "running…" = "çalışıyor…";
+"started %1$@" = "oturum %1$@ başladı";
 "system" = "sistem";
 "this app" = "bu uygulama";
 "today" = "bugün";
@@ -883,6 +903,7 @@
 "up to date" = "güncel";
 "version %1$@ (%2$@)" = "sürüm %1$@ (%2$@)";
 "waiting" = "bekliyor";
+"window · today · 7 days" = "pencere · bugün · 7 gün";
 "yt-dlp exited with code %1$d" = "yt-dlp %1$d koduyla çıktı";
 "yt-dlp is missing" = "yt-dlp yok";
 "yt-dlp not found." = "yt-dlp bulunamadı.";
