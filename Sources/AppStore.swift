@@ -20,6 +20,13 @@ final class AppStore: ObservableObject {
         }
     }
     @Published var quotas: [QuotaGroup] = []
+    /// Claude Code ve Codex oturumları ile model başına token kullanımı (yerel günlüklerden).
+    @Published var agentActivity = AgentActivitySnapshot()
+    private var activityTimer: Timer?
+    private var activityRunning = false
+    /// Okuma sürerken yeni bir yazı geldiyse okuma bitince bir kez daha bakılır.
+    private var activityRerun = false
+    private var logWatcher: AgentLogWatcher?
     /// Display-only rotation; never changes the Today board’s best-quota metric.
     var menuBarQuotaID: String?
     var rotatingQuota: QuotaGroup? {
@@ -91,6 +98,7 @@ final class AppStore: ObservableObject {
         }
         Task { await bootstrap() }
         startTick()
+        startActivityTimer()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 180, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 await self?.refresh()
@@ -141,6 +149,7 @@ final class AppStore: ObservableObject {
             ]
         case .usage:
             // Bütün sağlayıcılar tek sayfada; menü çubuğu kimlikleri `visibleQuotaIDs`'ten gelir.
+            // Kotalar, model kullanımı ve ajan oturumları tek sayfada.
             return quotas.isEmpty ? [] : [
                 ModulePage(module: .usage, item: nil, title: L("Kotalar", "Quotas"), icon: .app, menuBarID: nil)
             ]
@@ -815,7 +824,11 @@ final class AppStore: ObservableObject {
     var visibleQuotaIDs: [String] {
         guard settings.isModuleEnabled(.usage) else { return [] }
         var ids: [String] = []
-        if settings.claudeEnabled { ids.append("claude") }
+        if settings.claudeEnabled {
+            ids.append("claude")
+            // Ek Claude profilleri (`~/.claude-<ad>`) kendi hesaplarıdır.
+            ids.append(contentsOf: quotas.filter { $0.kind == .claude && $0.id != "claude" }.map(\.id))
+        }
         if settings.codexEnabled { ids.append("codex") }
         if settings.grokEnabled { ids.append("grok") }
         ids.append(contentsOf: settings.customProviders.filter(\.enabled).map(\.id.uuidString))
@@ -823,6 +836,8 @@ final class AppStore: ObservableObject {
     }
 
     var menuBarIDs: [String] {
+        // Tek öğe: menü çubuğunda yalnızca Hâl; okumalar onun yanında.
+        if settings.menuBarStyle == .single { return [] }
         var ids = visibleQuotaIDs
         // Toplu modda kotalar tek bir özet ikona iner; diğer modüller ayrı kalır.
         if settings.menuBarCollapsed, !ids.isEmpty {
@@ -836,6 +851,76 @@ final class AppStore: ObservableObject {
             }
         }
         return ids
+    }
+
+    /// Tek öğe modunda menü çubuğunun gösterdiği şey: sırayla dönen kota
+    /// okuması (sağlayıcı logosu ve yüzdesi), Hâl logosu ve sıradaki vakit,
+    /// başta da ajanların durumu.
+    struct MenuBarDigest: Equatable {
+        enum AgentState: Equatable { case idle, working, attention }
+        var agents = AgentState.idle
+        /// Ajan senden bir şey bekliyorsa ne beklediği.
+        var attention: AgentAttention?
+        /// Dönen kota okuması; yoksa nil.
+        var quota: (id: String, icon: BrandIcon, text: String, percent: Double)?
+        /// Sıradaki vaktin saati ("19:20"); kapalıysa nil.
+        var prayer: String?
+        var tooltip: [String] = []
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.agents == rhs.agents && lhs.attention == rhs.attention && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
+                && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text && lhs.quota?.percent == rhs.quota?.percent
+        }
+    }
+
+    /// Menü çubuğunda sırayla gösterilecek kotalar (veri gelmiş olanlar).
+    var menuBarRotation: [String] {
+        guard settings.menuBarShowsQuota else { return [] }
+        return visibleQuotaIDs.filter { id in quotas.contains { $0.id == id && $0.status != .loading } }
+    }
+
+    var menuBarDigest: MenuBarDigest {
+        var digest = MenuBarDigest()
+        if settings.menuBarShowsAgents, settings.isModuleEnabled(.usage) {
+            let mine = agentActivity.sessions.filter { session in
+                (session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled)
+            }
+            let waiting = mine.filter { $0.attention != nil && $0.isWorking(at: now) }
+            let working = mine.filter { $0.isWorking(at: now) }
+            if !waiting.isEmpty {
+                digest.agents = .attention
+                // Önce soru, sonra plan, sonra izin: en çok bekleten öne.
+                let kinds = waiting.compactMap(\.attention)
+                digest.attention = kinds.contains(.question) ? .question : (kinds.contains(.plan) ? .plan : .permission)
+                for session in waiting {
+                    let agent = session.provider == .claude ? "Claude" : "Codex"
+                    let place = session.project.isEmpty ? "" : " · \(session.project)"
+                    digest.tooltip.append("\(agent)\(place): \(AgentFormat.attention(session.attention ?? .question))")
+                }
+                digest.tooltip.append(Lf("%1$d oturum senden yanıt bekliyor", "%1$d sessions are waiting for you", waiting.count))
+            } else if !working.isEmpty {
+                digest.agents = .working
+                digest.tooltip.append(Lf("%1$d oturum çalışıyor", "%1$d sessions working", working.count))
+            }
+        }
+        if settings.isModuleEnabled(.usage), settings.menuBarShowsQuota {
+            let rotation = menuBarRotation
+            let current = quotas.first { $0.id == menuBarQuotaID && rotation.contains($0.id) }
+                ?? rotation.lazy.compactMap { id in self.quotas.first { $0.id == id } }.first
+            if let current {
+                digest.quota = (current.id, BrandIcon.from(id: current.kind == .claude ? "claude" : current.id),
+                                current.menuBarTitle, current.headlinePercent ?? 0)
+            }
+            for id in rotation {
+                if let group = quotas.first(where: { $0.id == id }) { digest.tooltip.append("\(group.name): \(group.menuBarTitle)") }
+            }
+        }
+        if settings.menuBarShowsPrayer, settings.isModuleEnabled(.prayer), settings.hasLocation, let next = nextPrayer {
+            let clock = TimeFormatters.clock(next.time)
+            digest.prayer = clock
+            digest.tooltip.append("\(next.localizedName) \(clock)")
+        }
+        return digest
     }
 
     /// Menü çubuğundaki bir ikona **tıklanınca** açılacak hedef.
@@ -1059,6 +1144,7 @@ final class AppStore: ObservableObject {
         await emitQuotaAlerts(for: freshQuotas)
         quotas = freshQuotas
         prayers = freshPrayers
+        await refreshActivity()
         if settings.isModuleEnabled(.calendar) {
             CalendarService.shared.reload(now: Date())
         }
@@ -1418,6 +1504,53 @@ final class AppStore: ObservableObject {
         guard expanded != value else { return }
         expanded = value
         startTick()
+        startActivityTimer()
+        if value { Task { await refreshActivity() } }
+    }
+
+    // MARK: - Ajan etkinliği
+
+    /// Günlükler yalnızca eklenen kısımlarıyla okunur; tarama ucuzdur. Panel
+    /// açıkken "çalışıyor" durumu güncel kalsın diye daha sık bakılır.
+    private func startActivityTimer() {
+        if logWatcher == nil {
+            let watcher = AgentLogWatcher { [weak self] in
+                Task { @MainActor in await self?.refreshActivity() }
+            }
+            watcher.start()
+            logWatcher = watcher
+        }
+        activityTimer?.invalidate()
+        let interval: TimeInterval = expanded ? 15 : 60
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.refreshActivity() }
+        }
+        timer.tolerance = expanded ? 3 : 15
+        RunLoop.main.add(timer, forMode: .common)
+        activityTimer = timer
+    }
+
+    func refreshActivity() async {
+        guard settings.isModuleEnabled(.usage), settings.claudeEnabled || settings.codexEnabled else { return }
+        guard !activityRunning else { activityRerun = true; return }
+        activityRunning = true
+        repeat {
+            activityRerun = false
+            let snapshot = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
+            if snapshot != agentActivity { agentActivity = snapshot }
+        } while activityRerun
+        activityRunning = false
+    }
+
+    /// Sağlayıcının 5 saatlik oturum penceresinin başladığı an; kotadan bilinir.
+    private var activityWindowStarts: [String: Date] {
+        var starts: [String: Date] = [:]
+        for group in quotas where group.kind == .claude || group.kind == .codex {
+            guard let window = group.windows.first(where: { $0.windowMinutes == 300 }),
+                  let resets = window.resetsAt else { continue }
+            starts[group.id] = resets.addingTimeInterval(-300 * 60)
+        }
+        return starts
     }
 
     private func startTick() {

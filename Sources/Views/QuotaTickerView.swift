@@ -40,3 +40,95 @@ struct QuotaTickerView: View {
 final class QuotaTickerHost: NSHostingView<QuotaTickerView> {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
+
+// MARK: - Tek öğe menü çubuğu
+
+/// Menü çubuğundaki tek Hâl öğesi: ajan durumu noktası, sırayla dönen kota
+/// okuması (sağlayıcı logosu ve yüzdesi) ve Hâl logosuyla sıradaki vakit. Hepsi
+/// tek bir öğede, menü çubuğu metniyle aynı boyda ve renkte durur.
+///
+/// Değer doğrudan verilir (gözlenen bir model yerine): öğenin genişliği yeni
+/// içerikle aynı anda ölçülür, içerik değişince parçalar üst üste binmez.
+struct MenuBarDigestView: View {
+    var digest: AppStore.MenuBarDigest
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 7) {
+            AgentStatusDot(state: digest.agents, attention: digest.attention)
+            if let quota = digest.quota {
+                segment(icon: quota.icon.templateImage(size: 15), text: quota.text, tint: Self.tint(quota.percent))
+                    .id(quota.id)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .top).combined(with: .opacity)))
+            }
+            segment(icon: BrandIcon.app.templateImage(size: 15), text: digest.prayer)
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 22)
+        .clipped()
+        .animation(.easeInOut(duration: reduceMotion ? 0.12 : 0.28), value: digest.quota?.id)
+        .foregroundStyle(.primary)
+        .fixedSize()
+        .accessibilityHidden(true)
+    }
+
+    /// Dolmak üzere olan kota paneli açmadan görünsün: %80'de turuncu, %95'te kırmızı.
+    static func tint(_ percent: Double) -> Color? {
+        if percent >= 0.95 { return .red }
+        if percent >= 0.8 { return .orange }
+        return nil
+    }
+
+    private func segment(icon: NSImage, text: String?, tint: Color? = nil) -> some View {
+        HStack(spacing: 4) {
+            Image(nsImage: icon).renderingMode(.template).resizable().frame(width: 15, height: 15)
+            if let text {
+                Text(text)
+                    .font(.system(size: 13, weight: tint == nil ? .regular : .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+    }
+}
+
+/// Ajan durumu: çalışırken yeşil nokta; senden yanıt beklerken (soru, plan
+/// onayı, izin) içinde soru işareti olan, yavaşça nabız atan turuncu nokta.
+private struct AgentStatusDot: View {
+    let state: AppStore.MenuBarDigest.AgentState
+    let attention: AgentAttention?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        switch state {
+        case .idle:
+            EmptyView()
+        case .working:
+            Circle().fill(Color.green).frame(width: 7, height: 7)
+        case .attention:
+            ZStack {
+                Circle().fill(Color.orange)
+                Text(attention == .permission ? "!" : "?")
+                    .font(.system(size: 8.5, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 12, height: 12)
+            .scaleEffect(pulse ? 1 : 0.86)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { pulse = true }
+            }
+            .onDisappear { pulse = false }
+        }
+    }
+}
+
+/// Yerel düğme tek tıklama hedefi ve erişilebilirlik öğesi kalır.
+final class MenuBarDigestHost: NSHostingView<MenuBarDigestView> {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}

@@ -47,7 +47,7 @@ macOS 14+ · MIT License
 
 ## Quick start
 
-The ready-to-use build is the DMG on [Releases](https://github.com/tahsingibi/hal/releases/latest). The published release is **1.2.0** (5 November 2026).
+The ready-to-use build is the DMG on [Releases](https://github.com/tahsingibi/hal/releases/latest). The published release is **1.3.0** (3 December 2026).
 
 1. Open the DMG and drag **Hal** to **Applications**.
 2. First launch: System Settings → Privacy & Security → **Open Anyway**.
@@ -232,10 +232,10 @@ The app is **not** sandboxed. Everything it reads is listed here:
 
 A downloaded copy asks about new versions on its own; nothing installs automatically. It checks once a day, and you can also trigger it from Settings › About › *Check for updates*.
 
-- **Channel:** `https://raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`. The app reads this file from the repo. The zip goes on a GitHub Release; its address is the `enclosure` line inside `appcast.xml`. The channel lists **1.2.0** (build 4).
+- **Channel:** `https://raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`. The app reads this file from the repo. The zip goes on a GitHub Release; its address is the `enclosure` line inside `appcast.xml`. The channel lists **1.3.0** (build 5).
 - **Sparkle:** The bundle ships with Sparkle 2.10.0. `build.sh` downloads the archive and verifies it with SHA-256.
 - **Keys:** The public key is in `SUPublicEDKey`. The private key is in the login keychain (account name `Hal`) and never enters the repo. If the key is deleted, updates after this version can no longer be signed.
-- **This release:** the DMG and the Sparkle zip on the GitHub Release. An in-app check sees 1.2.0.
+- **This release:** the DMG and the Sparkle zip on the GitHub Release. An in-app check sees 1.3.0.
 - **A later in-app update:** `scripts/publish-update.sh` builds a zip only when a **Developer ID Application** certificate is present. The zip goes on a GitHub Release, and its address is written to the `enclosure` line inside `appcast.xml`. Notarization needs `NOTARY_KEYCHAIN_PROFILE`. `CFBundleVersion` increases strictly.
 - **Continuity:** The bundle identifier never changes, so `~/Library/Application Support/Hal` and preferences stay in place.
 
@@ -271,6 +271,16 @@ Tabs and menu bar icons are derived from the `ModuleKind` registry in `Sources/M
 ## Release notes
 
 The About page in the app shows the same list.
+
+### 1.3.0 — 3 December 2026
+
+- One menu bar item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time; a nearly full quota turns orange, a full one red
+- Agent status in the menu bar: a green dot while working, an orange dot with “?” when it asks you something or waits for approval
+- Claude Code and Codex sessions under their provider: project, branch, how long it has been working, task title and tokens written; click to bring its window forward
+- Several Claude Code profiles (~/.claude-<name>) are read as separate accounts
+- A “Today” summary below the quotas: tokens, working time, sessions and the busiest project
+- Simpler panel: Keep awake, Displays, Sound and Power under “System”; the video downloader moved to Tools
+- Unused providers collapse to one row; durations read “4h 33m”
 
 ### 1.2.0 — 5 November 2026
 

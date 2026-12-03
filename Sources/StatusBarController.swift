@@ -9,6 +9,8 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         let item: NSStatusItem
         let ticker = QuotaTickerModel()
         var tickerHost: QuotaTickerHost?
+        var digestHost: MenuBarDigestHost?
+        var lastDigest: AppStore.MenuBarDigest?
         init(id: String, item: NSStatusItem) {
             self.id = id
             self.item = item
@@ -222,7 +224,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             .store(in: &cancellables)
 
         store.$settings
-            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
+            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.menuBarStyle.rawValue)-\($0.menuBarShowsQuota)-\($0.menuBarShowsPrayer)-\($0.menuBarShowsAgents)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
             .removeDuplicates()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
@@ -233,6 +235,11 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             .store(in: &cancellables)
 
         store.$now
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.refreshExtras() }
+            .store(in: &cancellables)
+
+        store.$agentActivity
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.refreshExtras() }
             .store(in: &cancellables)
@@ -334,7 +341,12 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     }
 
     private func syncQuotaRotation() {
-        let ids = store.settings.menuBarCollapsed ? store.visibleQuotaIDs.filter { id in store.quotas.contains { $0.id == id } } : []
+        let ids: [String]
+        if store.settings.menuBarStyle == .single {
+            ids = store.menuBarRotation
+        } else {
+            ids = store.settings.menuBarCollapsed ? store.visibleQuotaIDs.filter { id in store.quotas.contains { $0.id == id } } : []
+        }
         if !ids.contains(store.menuBarQuotaID ?? "") { store.menuBarQuotaID = ids.first }
         guard ids != rotationIDs else { return }
         rotationIDs = ids; rotationTimer?.invalidate(); rotationTimer = nil
@@ -366,7 +378,27 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             extra.tickerHost?.frame = button.bounds
             button.setAccessibilityLabel(group?.name ?? "Hâl")
             button.setAccessibilityValue(spec.title)
+        } else if extra.id == BrandIcon.appItemID && store.settings.menuBarStyle == .single {
+            // Tek öğe: ajan noktası, dönen kota ve Hâl logosuyla vakit tek görünümde.
+            let digest = store.menuBarDigest
+            button.image = nil; button.title = ""; button.attributedTitle = NSAttributedString()
+            if extra.digestHost == nil {
+                let host = MenuBarDigestHost(rootView: MenuBarDigestView(digest: digest))
+                button.addSubview(host)
+                extra.digestHost = host
+            } else if extra.lastDigest != digest {
+                extra.digestHost?.rootView = MenuBarDigestView(digest: digest)
+            }
+            extra.lastDigest = digest
+            // Genişlik yeni içerikten ölçülür; öğe ve görünüm aynı genişlikte tutulur.
+            extra.digestHost?.layoutSubtreeIfNeeded()
+            let width = max(24, ceil(extra.digestHost?.fittingSize.width ?? 24))
+            if extra.item.length != width { extra.item.length = width }
+            extra.digestHost?.frame = NSRect(x: 0, y: 0, width: width, height: max(22, button.bounds.height))
+            button.setAccessibilityLabel("Hâl")
+            button.setAccessibilityValue(digest.tooltip.joined(separator: ", "))
         } else {
+            extra.digestHost?.removeFromSuperview(); extra.digestHost = nil
             button.image = icon(for: extra.id).templateImage(size: 16)
             button.imageScaling = NSImageScaling(rawValue: 0)!
             button.title = spec.title; button.imageHugsTitle = true
@@ -384,7 +416,11 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private func spec(for id: String) -> (title: String, tooltip: String) {
         if id == BrandIcon.appItemID {
-            return ("", "Hâl")
+            guard store.settings.menuBarStyle == .single else { return ("", "Hâl") }
+            let digest = store.menuBarDigest
+            let tooltip = (["Hâl"] + digest.tooltip).joined(separator: "\n")
+            let text = [digest.quota?.text, digest.prayer].compactMap { $0 }.joined(separator: "  ")
+            return (text, tooltip)
         }
         if id == MenuBarSummary.id {
             return summarySpec()

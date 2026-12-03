@@ -26,6 +26,28 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.3.0",
+            date: "2026-12-03",
+            notesTR: [
+                "Menü çubuğu tek öğe: kotalar logolarıyla sırayla döner, yanında Hâl logosu ve sıradaki vakit; dolmak üzere olan kota turuncu, dolan kırmızı",
+                "Ajan durumu menü çubuğunda: çalışırken yeşil nokta, sana soru sorduğunda ya da onay beklediğinde içinde “?” olan turuncu nokta",
+                "Claude Code ve Codex oturumları kendi sağlayıcısının altında: proje, dal, ne zamandır çalıştığı, görev başlığı ve yazdığı token; tıklayınca oturumun penceresi öne gelir",
+                "Birden fazla Claude Code profili (~/.claude-<ad>) ayrı hesap olarak okunur",
+                "Kotaların altında “Bugün” özeti: token, çalışma süresi, oturum ve en çok çalışılan proje",
+                "Panel sadeleşti: Uyanık tut, Ekranlar, Ses ve Güç “Sistem” sekmesinde; video indirici Araçlar’da",
+                "Kullanılmayan sağlayıcılar tek satıra iner; süreler “4 sa 33 dk” biçiminde"
+            ],
+            notesEN: [
+                "One menu bar item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time; a nearly full quota turns orange, a full one red",
+                "Agent status in the menu bar: a green dot while working, an orange dot with “?” when it asks you something or waits for approval",
+                "Claude Code and Codex sessions under their provider: project, branch, how long it has been working, task title and tokens written; click to bring its window forward",
+                "Several Claude Code profiles (~/.claude-<name>) are read as separate accounts",
+                "A “Today” summary below the quotas: tokens, working time, sessions and the busiest project",
+                "Simpler panel: Keep awake, Displays, Sound and Power under “System”; the video downloader moved to Tools",
+                "Unused providers collapse to one row; durations read “4h 33m”"
+            ]
+        ),
+        Release(
             version: "1.2.0",
             date: "2026-11-05",
             notesTR: [

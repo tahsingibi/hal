@@ -43,8 +43,13 @@ struct UsageService {
     static func loadGroups(settings: AppSettings) async -> [QuotaGroup] {
         await withTaskGroup(of: QuotaGroup?.self) { group in
             if settings.claudeEnabled {
-                group.addTask {
-                    await timeboxed(id: "claude", name: "Claude", kind: .claude) { await fetchClaude() }
+                // Her Claude Code profili (`~/.claude-<ad>`) ayrı bir hesaptır.
+                for profile in AgentActivity.claudeProfiles() {
+                    group.addTask {
+                        await timeboxed(id: profile.account, name: claudeName(profile), kind: .claude) {
+                            await fetchClaude(profile)
+                        }
+                    }
                 }
             }
             if settings.codexEnabled {
@@ -71,7 +76,8 @@ struct UsageService {
             for await item in group {
                 if let item { items.append(item) }
             }
-            let order = ["claude", "codex", "grok"] + settings.customProviders.map(\.id.uuidString)
+            let order = AgentActivity.claudeProfiles().map(\.account) + ["codex", "grok"]
+                + settings.customProviders.map(\.id.uuidString)
             return items.sorted {
                 (order.firstIndex(of: $0.id) ?? 99) < (order.firstIndex(of: $1.id) ?? 99)
             }
@@ -117,10 +123,15 @@ struct UsageService {
 
     // MARK: - Claude
 
-    private static func claudeGroup(status: QuotaStatus, message: String?, windows: [QuotaWindow] = []) -> QuotaGroup {
+    static func claudeName(_ profile: AgentActivity.ClaudeProfile) -> String {
+        profile.name.map { "Claude · \($0)" } ?? "Claude"
+    }
+
+    private static func claudeGroup(status: QuotaStatus, message: String?, windows: [QuotaWindow] = [],
+                                    profile: AgentActivity.ClaudeProfile = AgentActivity.claudeProfiles()[0]) -> QuotaGroup {
         QuotaGroup(
-            id: "claude",
-            name: "Claude",
+            id: profile.account,
+            name: claudeName(profile),
             kind: .claude,
             accentHex: ProviderKind.claude.accentHex,
             status: status,
@@ -132,39 +143,42 @@ struct UsageService {
     /// Kota Claude Code'a sorulur (`claude` kontrol protokolü, `get_usage`). Oturumu
     /// Claude Code kendisi açar ve yeniler; Hâl anahtar zincirine hiç dokunmaz.
     /// Claude Code yanıt veremezse Claude masaüstü uygulamasının kaydı okunur.
-    static func fetchClaude() async -> QuotaGroup {
-        if let fresh = await AgentQuotaMemory.shared.fresh("claude") { return fresh }
-        let result = await AgentCLIQueue.run { ClaudeUsageCLI.read() }
+    static func fetchClaude(_ profile: AgentActivity.ClaudeProfile) async -> QuotaGroup {
+        if let fresh = await AgentQuotaMemory.shared.fresh(profile.account) { return fresh }
+        let directory = profile.directory
+        let result = await AgentCLIQueue.run { ClaudeUsageCLI.read(configDirectory: directory) }
         switch result {
         case .success(let reading):
             let windows = claudeWindows(reading.rateLimits)
             guard !windows.isEmpty else {
                 return claudeGroup(
                     status: .error(L("Claude kota biçimi okunamadı", "Could not read the Claude quota format")),
-                    message: L("Claude kota biçimi okunamadı", "Could not read the Claude quota format")
+                    message: L("Claude kota biçimi okunamadı", "Could not read the Claude quota format"),
+                    profile: profile
                 )
             }
-            var group = claudeGroup(status: .ready, message: nil, windows: windows)
+            var group = claudeGroup(status: .ready, message: nil, windows: windows, profile: profile)
             group.plan = reading.plan
             group.observedAt = reading.observedAt
             await AgentQuotaMemory.shared.store(group)
             return group
         case .failure(let failure):
-            if let app = ClaudeAppUsageHistory.latest() {
-                var group = claudeGroup(status: .ready, message: nil, windows: app.windows)
+            // Claude uygulamasının kaydı varsayılan hesaba aittir.
+            if profile.directory == nil, let app = ClaudeAppUsageHistory.latest() {
+                var group = claudeGroup(status: .ready, message: nil, windows: app.windows, profile: profile)
                 group.observedAt = app.observedAt
                 group.note = L("Claude uygulamasının kaydından", "From the Claude app’s record")
                 return group
             }
-            if failure == .unreachable, let last = await AgentQuotaMemory.shared.last("claude") {
+            if failure == .unreachable, let last = await AgentQuotaMemory.shared.last(profile.account) {
                 return last
             }
             let message = claudeFailureMessage(failure)
             switch failure {
             case .missing, .needsSignIn:
-                return claudeGroup(status: .missingAuth, message: message)
+                return claudeGroup(status: .missingAuth, message: message, profile: profile)
             case .outdated, .unreachable:
-                return claudeGroup(status: .error(message), message: message)
+                return claudeGroup(status: .error(message), message: message, profile: profile)
             }
         }
     }
@@ -323,7 +337,8 @@ struct UsageService {
         switch (raw ?? "").lowercased() {
         case "", "normal": return nil
         case "warning": return L("Limite yaklaşıldı", "Near the limit")
-        case "critical", "exceeded": return L("Limit doldu", "Limit reached")
+        case "critical": return L("Limite çok yakın", "Very close to the limit")
+        case "exceeded", "limited", "rejected": return L("Limit doldu", "Limit reached")
         default: return raw
         }
     }

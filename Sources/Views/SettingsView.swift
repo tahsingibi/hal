@@ -447,30 +447,6 @@ struct SettingsView: View {
                 }
             }
 
-            SettingsCard(title: L("Menü çubuğu", "Menu bar")) {
-                SettingsToggleRow(
-                    title: L("Kotaları tek alanda sırayla göster", "Show quotas in one rotating item"),
-                    detail: L(
-                        "Açık sağlayıcıların kalan kotası menü çubuğunda tek bir alanda 3,5 saniyede bir sırayla gösterilir.",
-                        "The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds."
-                    ),
-                    symbol: "rectangle.stack",
-                    isOn: $store.settings.menuBarCollapsed
-                )
-                let visible = quotaVisibilityItems
-                if !visible.isEmpty {
-                    Divider()
-                    SettingsRow(symbol: "menubar.rectangle", title: L("Menü çubuğunda göster", "Show in menu bar"))
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(visible, id: \.id) { item in
-                            visibilityToggle(item.title, id: item.id)
-                        }
-                    }
-                    .toggleStyle(TrailingSwitchToggleStyle())
-                    .padding(.leading, settingsRowTextInset)
-                }
-            }
-
             customQuotaCard
 
             HStack(spacing: 10) {
@@ -969,6 +945,8 @@ struct SettingsView: View {
 
     private var menuBarTab: some View {
         VStack(alignment: .leading, spacing: 20) {
+            menuBarStyleCard
+
             SettingsCard(
                 title: L("Panel sekmeleri", "Panel tabs"),
                 footer: L("Sıra ve görünürlük menü çubuğu panelindeki sekmelere uygulanır.",
@@ -1004,18 +982,20 @@ struct SettingsView: View {
                 }
             }
 
-            SettingsCard(title: L("Menü çubuğu", "Menu bar")) {
-                SettingsRow(symbol: "moon.stars", title: L("Namaz vakitleri", "Prayer times"),
-                            caption: L("Kota ikonları Ayarlar › Kotalar’dan yönetilir.",
-                                       "Quota icons are managed in Settings › Quotas.")) {
-                    Toggle(L("Namaz vakitleri", "Prayer times"), isOn: Binding(
-                        get: { store.isMenuBarVisible("prayer") },
-                        set: { store.setMenuBarVisible("prayer", $0) }
-                    ))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
+            SettingsCard(title: L("Tıklama ve ekranlar", "Click and displays")) {
+                if store.settings.menuBarStyle == .separate {
+                    SettingsRow(symbol: "moon.stars", title: L("Namaz vakitleri", "Prayer times"),
+                                caption: L("Kota ikonları Ayarlar › Kotalar’dan yönetilir.",
+                                           "Quota icons are managed in Settings › Quotas.")) {
+                        Toggle(L("Namaz vakitleri", "Prayer times"), isOn: Binding(
+                            get: { store.isMenuBarVisible("prayer") },
+                            set: { store.setMenuBarVisible("prayer", $0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                    }
+                    Divider()
                 }
-                Divider()
                 SettingsMenuRow(
                     symbol: "cursorarrow.click",
                     title: L("İkona tıklayınca aç", "Open on icon click"),
@@ -1037,6 +1017,65 @@ struct SettingsView: View {
                     symbol: "display.2",
                     isOn: $store.settings.mirrorToOtherDisplays
                 )
+            }
+        }
+    }
+
+    /// Menü çubuğunda Hâl: tek öğe ve yanında kısa özet ya da her şey ayrı öğe.
+    private var menuBarStyleCard: some View {
+        SettingsCard(
+            title: L("Menü çubuğu", "Menu bar"),
+            footer: store.settings.menuBarStyle == .single
+                ? L("Tek öğe: kotalar logolarıyla sırayla döner, yanında Hâl logosu ve sıradaki vakit. Ajan durumu başta nokta olarak görünür. Ayrıntılar panelde.",
+                    "One item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time. Agent status shows as a dot in front. Details are in the panel.")
+                : L("Her kota ve namaz vakti menü çubuğunda ayrı öğe olarak durur.",
+                    "Each quota and the prayer time get their own menu bar item.")
+        ) {
+            SettingsSegmentRow(symbol: "menubar.rectangle", title: L("Görünüm", "Style"),
+                               selection: $store.settings.menuBarStyle) {
+                ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }
+            }
+            if store.settings.menuBarStyle == .separate {
+                Divider()
+                SettingsToggleRow(
+                    title: L("Kotaları tek alanda sırayla göster", "Show quotas in one rotating item"),
+                    detail: L("Açık sağlayıcıların kotası menü çubuğunda tek bir alanda sırayla gösterilir.",
+                              "Each enabled provider’s quota rotates in one menu bar item."),
+                    symbol: "rectangle.stack",
+                    isOn: $store.settings.menuBarCollapsed
+                )
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(quotaVisibilityItems, id: \.id) { item in
+                        visibilityToggle(item.title, id: item.id)
+                    }
+                }
+                .toggleStyle(TrailingSwitchToggleStyle())
+                .padding(.leading, settingsRowTextInset)
+            }
+            if store.settings.menuBarStyle == .single {
+                Divider()
+                SettingsToggleRow(title: L("Kotalar", "Quotas"),
+                                  detail: L("Açık sağlayıcılar logosu ve yüzdesiyle sırayla döner.", "Enabled providers rotate with their logo and percentage."),
+                                  symbol: "gauge.with.dots.needle.67percent",
+                                  isOn: $store.settings.menuBarShowsQuota)
+                if store.settings.menuBarShowsQuota, !quotaVisibilityItems.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(quotaVisibilityItems, id: \.id) { item in
+                            visibilityToggle(item.title, id: item.id)
+                        }
+                    }
+                    .toggleStyle(TrailingSwitchToggleStyle())
+                    .padding(.leading, settingsRowTextInset)
+                }
+                SettingsToggleRow(title: L("Sıradaki vakit", "Next prayer time"),
+                                  detail: L("Hâl logosunun yanında saati; ör. 19:33.", "Its time beside the Hâl logo, e.g. 19:33."),
+                                  symbol: "moon.stars",
+                                  isOn: $store.settings.menuBarShowsPrayer)
+                SettingsToggleRow(title: L("Ajan durumu", "Agent status"),
+                                  detail: L("Claude Code ya da Codex çalışırken yeşil nokta; sana soru sorduğunda ya da onay beklediğinde içinde “?” olan turuncu nokta.",
+                                            "A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval."),
+                                  symbol: "circle.fill",
+                                  isOn: $store.settings.menuBarShowsAgents)
             }
         }
     }

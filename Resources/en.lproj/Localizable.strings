@@ -2,6 +2,7 @@
 
 " and " = " and ";
 "%1$@ %2$d%%" = "%1$@ %2$d%%";
+"%1$@ ago" = "%1$@ ago";
 "%1$@ brightness" = "%1$@ brightness";
 "%1$@ credits" = "%1$@ credits";
 "%1$@ crossed the threshold.%2$@" = "%1$@ crossed the threshold.%2$@";
@@ -17,13 +18,18 @@
 "%1$@ quota did not respond in %2$d seconds." = "%1$@ quota did not respond in %2$d seconds.";
 "%1$@ quota reset" = "%1$@ quota reset";
 "%1$@ stopped." = "%1$@ stopped.";
+"%1$@ tokens today" = "%1$@ tokens today";
 "%1$@ used" = "%1$@ used";
 "%1$@ will renew" = "%1$@ will renew";
 "%1$@ · %2$@" = "%1$@ · %2$@";
 "%1$@ · %2$@ left" = "%1$@ · %2$@ left";
+"%1$@ · %2$@ tokens in 7 days · click to go to its window" = "%1$@ · %2$@ tokens in 7 days · click to go to its window";
 "%1$@ — stop" = "%1$@ — stop";
 "%1$@: %2$@" = "%1$@: %2$@";
 "%1$@: loading…" = "%1$@: loading…";
+"%1$@B" = "%1$@B";
+"%1$@K" = "%1$@K";
+"%1$@M" = "%1$@M";
 "%1$d W max." = "%1$d W max.";
 "%1$d active" = "%1$d active";
 "%1$d apps" = "%1$d apps";
@@ -34,15 +40,21 @@
 "%1$d days before" = "%1$d days before";
 "%1$d days in a row complete" = "%1$d days in a row complete";
 "%1$d doses missed" = "%1$d doses missed";
+"%1$d more sessions" = "%1$d more sessions";
 "%1$d of %2$d modules enabled" = "%1$d of %2$d modules enabled";
 "%1$d open" = "%1$d open";
 "%1$d open checks. Click to fix them." = "%1$d open checks. Click to fix them.";
 "%1$d port will close." = "%1$d port will close.";
 "%1$d ports · %2$d programs" = "%1$d ports · %2$d programs";
 "%1$d records deleted." = "%1$d records deleted.";
+"%1$d sessions" = "%1$d sessions";
+"%1$d sessions are waiting for you" = "%1$d sessions are waiting for you";
+"%1$d sessions working" = "%1$d sessions working";
 "%1$d updates" = "%1$d updates";
 "%1$d values moved, %2$d records could not be read." = "%1$d values moved, %2$d records could not be read.";
 "%1$d values moved." = "%1$d values moved.";
+"%1$d waiting for you" = "%1$d waiting for you";
+"%1$d working" = "%1$d working";
 "%1$d workouts in a row" = "%1$d workouts in a row";
 "%1$d%% left" = "%1$d%% left";
 "%1$d%% of the window elapsed" = "%1$d%% of the window elapsed";
@@ -66,6 +78,7 @@
 "4h" = "4h";
 "5 minutes before" = "5 minutes before";
 "8h" = "8h";
+"A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval." = "A green dot while Claude Code or Codex works; an orange dot with “?” when it asks you something or waits for approval.";
 "A macOS update is installed. Your Mac may restart and ask for a password." = "A macOS update is installed. Your Mac may restart and ask for a password.";
 "A notification arrives at the time you choose. Tapping it opens the End of day page, where you can fix missed prayer, med, and workout marks." = "A notification arrives at the time you choose. Tapping it opens the End of day page, where you can fix missed prayer, med, and workout marks.";
 "A quick tap switches without flashing the panel." = "A quick tap switches without flashing the panel.";
@@ -90,6 +103,7 @@
 "Adjust the brightness of each display." = "Adjust the brightness of each display.";
 "Adjust volume separately for each app." = "Adjust volume separately for each app.";
 "After a prayer time passes, mark it on the Prayer tab; the board shows today’s count and streak. Days you weren’t at the computer can be finished from Today > End of day." = "After a prayer time passes, mark it on the Prayer tab; the board shows today’s count and streak. Days you weren’t at the computer can be finished from Today > End of day.";
+"Agent status" = "Agent status";
 "Algeria" = "Algeria";
 "All %1$d" = "All %1$d";
 "All apps" = "All apps";
@@ -114,6 +128,7 @@
 "Arrange your panel and menu bar." = "Arrange your panel and menu bar.";
 "Asked of codex app-server, which also reports banked resets. If signed out, run codex login." = "Asked of codex app-server, which also reports banked resets. If signed out, run codex login.";
 "Asked of the claude CLI; Hâl never reads the Keychain." = "Asked of the claude CLI; Hâl never reads the Keychain.";
+"Asking you" = "Asking you";
 "Asr" = "Asr";
 "At the end of the day it notifies a summary of deep work, prayer, and your goals." = "At the end of the day it notifies a summary of deep work, prayer, and your goals.";
 "Audio (MP3)" = "Audio (MP3)";
@@ -183,6 +198,7 @@
 "Clear" = "Clear";
 "Clear search" = "Clear search";
 "Click a chip to start. Click it again to stop." = "Click a chip to start. Click it again to stop.";
+"Click and displays" = "Click and displays";
 "Close" = "Close";
 "Codex didn’t answer; it will be tried again shortly." = "Codex didn’t answer; it will be tried again shortly.";
 "Codex isn’t signed in with a ChatGPT plan. Run codex login in Terminal." = "Codex isn’t signed in with a ChatGPT plan. Run codex login in Terminal.";
@@ -268,12 +284,15 @@
 "Download" = "Download";
 "Download finished" = "Download finished";
 "Download video" = "Download video";
+"Download video or audio from a link." = "Download video or audio from a link.";
 "Download video or audio from links." = "Download video or audio from links.";
 "Download video…" = "Download video…";
 "Downloading" = "Downloading";
 "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew." = "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew.";
 "Duration" = "Duration";
+"Each enabled provider’s quota rotates in one menu bar item." = "Each enabled provider’s quota rotates in one menu bar item.";
 "Each event is notified once; it doesn’t repeat for the same window." = "Each event is notified once; it doesn’t repeat for the same window.";
+"Each quota and the prayer time get their own menu bar item." = "Each quota and the prayer time get their own menu bar item.";
 "Edit app list" = "Edit app list";
 "Egypt" = "Egypt";
 "Enable" = "Enable";
@@ -282,6 +301,7 @@
 "Enable display control in Settings." = "Enable display control in Settings.";
 "Enable only the features you use." = "Enable only the features you use.";
 "Enabled" = "Enabled";
+"Enabled providers rotate with their logo and percentage." = "Enabled providers rotate with their logo and percentage.";
 "End of day | Gün Sonu" = "End of day";
 "End of day | Gün sonu" = "End of day";
 "End time" = "End time";
@@ -317,6 +337,7 @@
 "Full charge capacity" = "Full charge capacity";
 "General" = "General";
 "Get started" = "Get started";
+"Go to the session’s window" = "Go to the session’s window";
 "Good afternoon" = "Good afternoon";
 "Good evening" = "Good evening";
 "Good morning" = "Good morning";
@@ -386,6 +407,7 @@
 "It asks when a new version is available. It never installs on its own." = "It asks when a new version is available. It never installs on its own.";
 "It did not quit just now. Force stop immediately kills PID %1$d. %2$@" = "It did not quit just now. Force stop immediately kills PID %1$d. %2$@";
 "It did not stop just now. Force stop kills PID %1$d immediately. %2$@" = "It did not stop just now. Force stop kills PID %1$d immediately. %2$@";
+"Its time beside the Hâl logo, e.g. 19:33." = "Its time beside the Hâl logo, e.g. 19:33.";
 "Jordan" = "Jordan";
 "Karachi" = "Karachi";
 "Keep Mac awake" = "Keep Mac awake";
@@ -457,6 +479,7 @@
 "Monthly limit" = "Monthly limit";
 "Monthly total" = "Monthly total";
 "Morocco" = "Morocco";
+"Most" = "Most";
 "Most remaining" = "Most remaining";
 "Mouse and trackpad clicks keep working" = "Mouse and trackpad clicks keep working";
 "Move" = "Move";
@@ -474,6 +497,7 @@
 "Next expires in %1$@" = "Next expires in %1$@";
 "Next payment" = "Next payment";
 "Next prayer" = "Next prayer";
+"Next prayer time" = "Next prayer time";
 "Next renewal: %1$@ · %2$d days" = "Next renewal: %1$@ · %2$d days";
 "No Claude session" = "No Claude session";
 "No Codex session" = "No Codex session";
@@ -521,6 +545,8 @@
 "On" = "On";
 "On battery" = "On battery";
 "One entry per application" = "One entry per application";
+"One item" = "One item";
+"One item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time. Agent status shows as a dot in front. Details are in the panel." = "One item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time. Agent status shows as a dot in front. Details are in the panel.";
 "Only Today" = "Only Today";
 "Only for window previews. Images stay in memory and are never saved or uploaded. The large icons and simple list layouts don’t need it." = "Only for window previews. Images stay in memory and are never saved or uploaded. The large icons and simple list layouts don’t need it.";
 "Only my processes" = "Only my processes";
@@ -596,6 +622,7 @@
 "Quotas" = "Quotas";
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase, and similar servers";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json.";
+"Read from local session logs; prompts and replies are never read." = "Read from local session logs; prompts and replies are never read.";
 "Reads upcoming events. Used by the Calendar module." = "Reads upcoming events. Used by the Calendar module.";
 "Recorded. Hâl handles this macOS shortcut while the switcher is enabled." = "Recorded. Hâl handles this macOS shortcut while the switcher is enabled.";
 "Recurring payments" = "Recurring payments";
@@ -649,11 +676,14 @@
 "See your upcoming meetings at a glance." = "See your upcoming meetings at a glance.";
 "Select a source to check." = "Select a source to check.";
 "Send evening daily summary" = "Send evening daily summary";
+"Separate items" = "Separate items";
 "Separate with commas. Focus counts if the app name or bundle id contains any of these parts." = "Separate with commas. Focus counts if the app name or bundle id contains any of these parts.";
 "Services" = "Services";
 "Session" = "Session";
 "Session (%1$d hours)" = "Session (%1$d hours)";
 "Session (5 hours)" = "Session (5 hours)";
+"Sessions | Oturum" = "Sessions";
+"Sessions | Oturumlar" = "Sessions";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted.";
 "Settings" = "Settings";
 "Settings › Prayer" = "Settings › Prayer";
@@ -662,7 +692,8 @@
 "Show dependencies" = "Show dependencies";
 "Show fullscreen windows" = "Show fullscreen windows";
 "Show in Finder" = "Show in Finder";
-"Show in menu bar" = "Show in menu bar";
+"Show less" = "Show less";
+"Show more" = "Show more";
 "Show on" = "Show on";
 "Show on Today board" = "Show on Today board";
 "Show quotas in one rotating item" = "Show quotas in one rotating item";
@@ -695,6 +726,7 @@
 "Stopped" = "Stopped";
 "Stopping" = "Stopping";
 "Stopping…" = "Stopping…";
+"Style" = "Style";
 "Subscription, bill, installment — enter once and the renewal date advances on its own." = "Subscription, bill, installment — enter once and the renewal date advances on its own.";
 "Sunrise" = "Sunrise";
 "Sunrise is notified only when “Show sunrise” is on in Prayer." = "Sunrise is notified only when “Show sunrise” is on in Prayer.";
@@ -720,7 +752,6 @@
 "The latest changes in Hâl." = "The latest changes in Hâl.";
 "The module using this permission is off. You can revoke access in System Settings." = "The module using this permission is off. You can revoke access in System Settings.";
 "The notification fires at 09:00 on the morning counted back from the renewal day." = "The notification fires at 09:00 on the morning counted back from the renewal day.";
-"The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds." = "The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds.";
 "The summary icon and the general icon shown when no modules are visible always open the board; both represent overall status, not a single item." = "The summary icon and the general icon shown when no modules are visible always open the board; both represent overall status, not a single item.";
 "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh." = "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh.";
 "These conditions work alongside the timer when Always is off. Your Mac stays awake while at least one is met." = "These conditions work alongside the timer when Always is off. Your Mac stays awake while at least one is met.";
@@ -745,6 +776,8 @@
 "Today board and focus." = "Today board and focus.";
 "Today is always on. You can change this later in Settings › Features." = "Today is always on. You can change this later in Settings › Features.";
 "Today’s remaining events appear on the board and the Calendar tab." = "Today’s remaining events appear on the board and the Calendar tab.";
+"Tokens" = "Tokens";
+"Tokens the model newly processed today; cache reads aren’t counted." = "Tokens the model newly processed today; cache reads aren’t counted.";
 "Tools" = "Tools";
 "Top" = "Top";
 "Track" = "Track";
@@ -785,6 +818,7 @@
 "Used in the board greeting." = "Used in the board greeting.";
 "Used to block input during Cleaning mode and to list and focus individual windows in the switcher." = "Used to block input during Cleaning mode and to list and focus individual windows in the switcher.";
 "Version, data sources and diagnostics." = "Version, data sources and diagnostics.";
+"Very close to the limit" = "Very close to the limit";
 "Video (MP4)" = "Video (MP4)";
 "Video downloader" = "Video downloader";
 "Video link" = "Video link";
@@ -792,6 +826,8 @@
 "Volume mixer" = "Volume mixer";
 "Waiting for a condition" = "Waiting for a condition";
 "Waiting for keyboard access. Leave any secure password field and try again." = "Waiting for keyboard access. Leave any secure password field and try again.";
+"Waiting for permission" = "Waiting for permission";
+"Waiting for plan approval" = "Waiting for plan approval";
 "Warn when a threshold is crossed" = "Warn when a threshold is crossed";
 "Water" = "Water";
 "Water %1$d/7" = "Water %1$d/7";
@@ -826,6 +862,8 @@
 "Without it cleaning mode won’t start, so you can’t get stuck with a locked keyboard." = "Without it cleaning mode won’t start, so you can’t get stuck with a locked keyboard.";
 "Work" = "Work";
 "Work apps" = "Work apps";
+"Working" = "Working";
+"Working time" = "Working time";
 "Working…" = "Working…";
 "Workout" = "Workout";
 "Workout tracking" = "Workout tracking";
@@ -841,6 +879,7 @@
 "Your name" = "Your name";
 "Your preferences are kept. Turn it on to show it in the panel again." = "Your preferences are kept. Turn it on to show it in the panel again.";
 "Your usage doesn’t need a reset yet" = "Your usage doesn’t need a reset yet";
+"all AI" = "all AI";
 "app" = "app";
 "brew exited with code %1$d." = "brew exited with code %1$d.";
 "brew not found" = "brew not found";
@@ -855,6 +894,7 @@
 "grok command not found. Install Grok, then run grok login in Terminal." = "grok command not found. Install Grok, then run grok login in Terminal.";
 "in %1$d days" = "in %1$d days";
 "in 1 day" = "in 1 day";
+"just now" = "just now";
 "lid" = "lid";
 "loading" = "loading";
 "location not chosen" = "location not chosen";
@@ -880,9 +920,11 @@
 "today" = "today";
 "unreadable" = "unreadable";
 "until %1$@" = "until %1$@";
+"unused · 0%" = "unused · 0%";
 "up to date" = "up to date";
 "version %1$@ (%2$@)" = "version %1$@ (%2$@)";
 "waiting" = "waiting";
+"wrote %1$@ tokens" = "wrote %1$@ tokens";
 "yt-dlp exited with code %1$d" = "yt-dlp exited with code %1$d";
 "yt-dlp is missing" = "yt-dlp is missing";
 "yt-dlp not found." = "yt-dlp not found.";
