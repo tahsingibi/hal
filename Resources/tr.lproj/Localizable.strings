@@ -113,6 +113,7 @@
 "All apps" = "Tüm uygulamalar";
 "All rows are hidden. You can turn them back on in Settings > Appearance." = "Bütün satırlar gizli. Ayarlar > Görünüm’den geri açabilirsin.";
 "All windows" = "Tüm pencereler";
+"Allow" = "İzin";
 "Allow Hâl in System Settings > Privacy & Security > Calendars." = "Sistem Ayarları > Gizlilik ve Güvenlik > Takvimler içinden Hâl’e izin verebilirsin.";
 "Also available via right-click on the menu bar icon → Tools > Open ports." = "Menü çubuğu ikonuna sağ tıklayıp Araçlar > Açık portlar ile de açılır.";
 "Also show on other displays’ menu bars" = "Diğer ekranların menü çubuğunda da göster";
@@ -382,7 +383,6 @@
 "If a browser opens, sign in. When done, close this window and press Refresh in Hâl." = "Tarayıcı açılırsa login ol. Bitince bu pencereyi kapat, Hâl’de Yenile’ye bas.";
 "If sign-in finished, close this window and press Refresh in Hâl." = "Giriş bittiyse bu pencereyi kapat, Hâl’de Yenile’ye bas.";
 "In Turkey, Diyanet uses the earlier (Shafi'i) Asr calculation. Hanafi is about 1 hour later." = "Türkiye’de Diyanet ikindi için erken (Şafii) hesabı kullanır. Hanefi yaklaşık 1 saat sonradır.";
-"In this session window" = "Bu oturum penceresinde";
 "Includes apps’ fullscreen windows." = "Uygulamaların tam ekran pencerelerini listeye ekler.";
 "Includes formulae and casks." = "Formülleri ve cask’leri dahil eder.";
 "Includes minimized windows and multiple windows from the same app." = "Küçültülmüş pencereler ve aynı uygulamanın birden çok penceresi dahil.";
@@ -483,7 +483,6 @@
 "Morocco" = "Fas";
 "Most" = "En çok";
 "Most remaining" = "En boş kota";
-"Most today" = "Bugün en çok";
 "Mouse and trackpad clicks keep working" = "Fare ve trackpad tıklamaları çalışmaya devam eder";
 "Move" = "Taşı";
 "Move down" = "Aşağı taşı";
@@ -502,7 +501,6 @@
 "Next prayer" = "Sıradaki vakit";
 "Next prayer time" = "Sıradaki vakit";
 "Next renewal: %1$@ · %2$d days" = "Sıradaki yenileme: %1$@ · %2$d gün";
-"No Claude Code or Codex sessions in the last 24 hours." = "Son 24 saatte Claude Code ya da Codex oturumu yok.";
 "No Claude session" = "Claude oturumu yok";
 "No Codex session" = "Codex oturumu yok";
 "No apps playing audio" = "Şu an ses çalan uygulama yok";
@@ -589,6 +587,7 @@
 "Personal status board" = "Kişisel durum panosu";
 "Pin search with S" = "S ile aramayı sabitle";
 "Place last" = "Sona yerleştir";
+"Plan" = "Plan";
 "Playing audio" = "Ses çalıyor";
 "Pointer display" = "İmlecin olduğu ekran";
 "Port %1$d will free." = "%1$d portu boşalır.";
@@ -619,6 +618,7 @@
 "Protein quick add" = "Protein hızlı giriş";
 "Providers" = "Sağlayıcılar";
 "Qatar" = "Katar";
+"Question" = "Soru";
 "Quit | Çık" = "Çık";
 "Quit | Çıkış" = "Çıkış";
 "Quota icons are managed in Settings › Quotas." = "Kota ikonları Ayarlar › Kotalar’dan yönetilir.";
@@ -628,7 +628,6 @@
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase ve benzeri sunucular";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "grok’un kendi fatura ucundan okunur; oturum ~/.grok/auth.json.";
 "Read from local session logs; prompts and replies are never read." = "Yerel oturum günlüklerinden okunur; istemler ve yanıtlar okunmaz.";
-"Reading sessions…" = "Oturumlar okunuyor…";
 "Reads upcoming events. Used by the Calendar module." = "Yaklaşan olayları okur. Takvim modülü kullanır.";
 "Recorded. Hâl handles this macOS shortcut while the switcher is enabled." = "Kaydedildi. Bu macOS kısayolu, değiştirici açıkken Hâl tarafından yönetilir.";
 "Recurring payments" = "Düzenli ödemeler";
@@ -689,7 +688,6 @@
 "Session" = "Oturum";
 "Session (%1$d hours)" = "Oturum (%1$d saat)";
 "Session (5 hours)" = "Oturum (5 saat)";
-"Sessions today" = "Bugünkü oturum";
 "Sessions | Oturum" = "Oturum";
 "Sessions | Oturumlar" = "Oturumlar";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Set, tekrar ve ağırlık kaydı bilerek yok: menü çubuğu penceresi bunun için dar ve girişi her gün yapmak sürdürülemez. Burada tutulan soru şu — bugün ne var, yaptım mı, kaç gündür sürüyor.";
@@ -788,7 +786,7 @@
 "Today is always on. You can change this later in Settings › Features." = "Bugün her zaman açık. Seçimini sonra Ayarlar › Özellikler’den değiştirebilirsin.";
 "Today’s remaining events appear on the board and the Calendar tab." = "Bugünün kalan olayları panoda ve Takvim sekmesinde görünür.";
 "Tokens" = "Token";
-"Tokens: new input and output the model processed; cache reads aren’t counted. Providers don’t publish remaining tokens; what’s left is in the percentages above." = "Token: modelin yeni işlediği giriş ve çıkış; önbellekten okunanlar sayılmaz. Sağlayıcılar kalan token sayısını yayımlamaz; kalan kısım yukarıdaki yüzdelerdedir.";
+"Tokens the model newly processed today; cache reads aren’t counted." = "Modelin bugün yeni işlediği token; önbellekten okunanlar sayılmaz.";
 "Tools" = "Araçlar";
 "Top" = "Üst";
 "Track" = "Takip et";
@@ -876,7 +874,6 @@
 "Work apps" = "Çalışma uygulamaları";
 "Working" = "Çalışıyor";
 "Working time" = "Çalışma süresi";
-"Working time today" = "Bugün çalışma süresi";
 "Working…" = "İşlem sürüyor…";
 "Workout" = "Antrenman";
 "Workout tracking" = "Antrenman takibi";
@@ -920,7 +917,6 @@
 "monthly" = "aylık";
 "next %1$@" = "sıradaki %1$@";
 "no session" = "oturum yok";
-"none working" = "çalışan yok";
 "not chosen" = "seçilmedi";
 "now %1$@" = "şu an %1$@";
 "pipx not found" = "pipx bulunamadı";

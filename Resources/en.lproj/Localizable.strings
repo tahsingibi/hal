@@ -113,6 +113,7 @@
 "All apps" = "All apps";
 "All rows are hidden. You can turn them back on in Settings > Appearance." = "All rows are hidden. You can turn them back on in Settings > Appearance.";
 "All windows" = "All windows";
+"Allow" = "Allow";
 "Allow Hâl in System Settings > Privacy & Security > Calendars." = "Allow Hâl in System Settings > Privacy & Security > Calendars.";
 "Also available via right-click on the menu bar icon → Tools > Open ports." = "Also available via right-click on the menu bar icon → Tools > Open ports.";
 "Also show on other displays’ menu bars" = "Also show on other displays’ menu bars";
@@ -382,7 +383,6 @@
 "If a browser opens, sign in. When done, close this window and press Refresh in Hâl." = "If a browser opens, sign in. When done, close this window and press Refresh in Hâl.";
 "If sign-in finished, close this window and press Refresh in Hâl." = "If sign-in finished, close this window and press Refresh in Hâl.";
 "In Turkey, Diyanet uses the earlier (Shafi'i) Asr calculation. Hanafi is about 1 hour later." = "In Turkey, Diyanet uses the earlier (Shafi'i) Asr calculation. Hanafi is about 1 hour later.";
-"In this session window" = "In this session window";
 "Includes apps’ fullscreen windows." = "Includes apps’ fullscreen windows.";
 "Includes formulae and casks." = "Includes formulae and casks.";
 "Includes minimized windows and multiple windows from the same app." = "Includes minimized windows and multiple windows from the same app.";
@@ -483,7 +483,6 @@
 "Morocco" = "Morocco";
 "Most" = "Most";
 "Most remaining" = "Most remaining";
-"Most today" = "Most today";
 "Mouse and trackpad clicks keep working" = "Mouse and trackpad clicks keep working";
 "Move" = "Move";
 "Move down" = "Move down";
@@ -502,7 +501,6 @@
 "Next prayer" = "Next prayer";
 "Next prayer time" = "Next prayer time";
 "Next renewal: %1$@ · %2$d days" = "Next renewal: %1$@ · %2$d days";
-"No Claude Code or Codex sessions in the last 24 hours." = "No Claude Code or Codex sessions in the last 24 hours.";
 "No Claude session" = "No Claude session";
 "No Codex session" = "No Codex session";
 "No apps playing audio" = "No apps playing audio";
@@ -589,6 +587,7 @@
 "Personal status board" = "Personal status board";
 "Pin search with S" = "Pin search with S";
 "Place last" = "Place last";
+"Plan" = "Plan";
 "Playing audio" = "Playing audio";
 "Pointer display" = "Pointer display";
 "Port %1$d will free." = "Port %1$d will free.";
@@ -619,6 +618,7 @@
 "Protein quick add" = "Protein quick add";
 "Providers" = "Providers";
 "Qatar" = "Qatar";
+"Question" = "Question";
 "Quit | Çık" = "Quit";
 "Quit | Çıkış" = "Quit";
 "Quota icons are managed in Settings › Quotas." = "Quota icons are managed in Settings › Quotas.";
@@ -628,7 +628,6 @@
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase, and similar servers";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json.";
 "Read from local session logs; prompts and replies are never read." = "Read from local session logs; prompts and replies are never read.";
-"Reading sessions…" = "Reading sessions…";
 "Reads upcoming events. Used by the Calendar module." = "Reads upcoming events. Used by the Calendar module.";
 "Recorded. Hâl handles this macOS shortcut while the switcher is enabled." = "Recorded. Hâl handles this macOS shortcut while the switcher is enabled.";
 "Recurring payments" = "Recurring payments";
@@ -689,7 +688,6 @@
 "Session" = "Session";
 "Session (%1$d hours)" = "Session (%1$d hours)";
 "Session (5 hours)" = "Session (5 hours)";
-"Sessions today" = "Sessions today";
 "Sessions | Oturum" = "Sessions";
 "Sessions | Oturumlar" = "Sessions";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted.";
@@ -788,7 +786,7 @@
 "Today is always on. You can change this later in Settings › Features." = "Today is always on. You can change this later in Settings › Features.";
 "Today’s remaining events appear on the board and the Calendar tab." = "Today’s remaining events appear on the board and the Calendar tab.";
 "Tokens" = "Tokens";
-"Tokens: new input and output the model processed; cache reads aren’t counted. Providers don’t publish remaining tokens; what’s left is in the percentages above." = "Tokens: new input and output the model processed; cache reads aren’t counted. Providers don’t publish remaining tokens; what’s left is in the percentages above.";
+"Tokens the model newly processed today; cache reads aren’t counted." = "Tokens the model newly processed today; cache reads aren’t counted.";
 "Tools" = "Tools";
 "Top" = "Top";
 "Track" = "Track";
@@ -876,7 +874,6 @@
 "Work apps" = "Work apps";
 "Working" = "Working";
 "Working time" = "Working time";
-"Working time today" = "Working time today";
 "Working…" = "Working…";
 "Workout" = "Workout";
 "Workout tracking" = "Workout tracking";
@@ -920,7 +917,6 @@
 "monthly" = "monthly";
 "next %1$@" = "next %1$@";
 "no session" = "no session";
-"none working" = "none working";
 "not chosen" = "not chosen";
 "now %1$@" = "now %1$@";
 "pipx not found" = "pipx not found";
