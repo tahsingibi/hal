@@ -684,3 +684,51 @@ private extension Data {
         range(of: Data(needle.utf8)) != nil
     }
 }
+
+/// Ajan günlüklerinin bulunduğu klasörleri macOS dosya olaylarıyla izler. Bir
+/// ajan günlüğe bir şey yazınca (ör. sana soru sordu) yaklaşık bir saniye
+/// içinde haber verir; zamanlayıcıyı beklemek gerekmez.
+final class AgentLogWatcher {
+    private var stream: FSEventStreamRef?
+    private let onChange: () -> Void
+
+    init(onChange: @escaping () -> Void) {
+        self.onChange = onChange
+    }
+
+    deinit { stop() }
+
+    func start() {
+        stop()
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        var paths = AgentActivity.claudeProfiles(home: home).map { profile in
+            (profile.directory ?? home.appendingPathComponent(".claude")).appendingPathComponent("projects").path
+        }
+        let codexHome = ProcessInfo.processInfo.environment["CODEX_HOME"].map { URL(fileURLWithPath: $0) }
+            ?? home.appendingPathComponent(".codex")
+        paths.append(codexHome.appendingPathComponent("sessions").path)
+        paths = paths.filter { FileManager.default.fileExists(atPath: $0) }
+        guard !paths.isEmpty else { return }
+        var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
+                                           retain: nil, release: nil, copyDescription: nil)
+        let callback: FSEventStreamCallback = { _, info, _, _, _, _ in
+            guard let info else { return }
+            Unmanaged<AgentLogWatcher>.fromOpaque(info).takeUnretainedValue().onChange()
+        }
+        guard let stream = FSEventStreamCreate(nil, callback, &context, paths as CFArray,
+                                               FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 1.0,
+                                               FSEventStreamCreateFlags(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer))
+        else { return }
+        FSEventStreamSetDispatchQueue(stream, DispatchQueue.main)
+        FSEventStreamStart(stream)
+        self.stream = stream
+    }
+
+    func stop() {
+        guard let stream else { return }
+        FSEventStreamStop(stream)
+        FSEventStreamInvalidate(stream)
+        FSEventStreamRelease(stream)
+        self.stream = nil
+    }
+}
