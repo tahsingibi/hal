@@ -2,6 +2,7 @@
 
 " and " = " and ";
 "%1$@ %2$d%%" = "%1$@ %2$d%%";
+"%1$@ ago" = "%1$@ ago";
 "%1$@ brightness" = "%1$@ brightness";
 "%1$@ credits" = "%1$@ credits";
 "%1$@ crossed the threshold.%2$@" = "%1$@ crossed the threshold.%2$@";
@@ -17,12 +18,15 @@
 "%1$@ quota did not respond in %2$d seconds." = "%1$@ quota did not respond in %2$d seconds.";
 "%1$@ quota reset" = "%1$@ quota reset";
 "%1$@ stopped." = "%1$@ stopped.";
+"%1$@ tokens in 7 days" = "%1$@ tokens in 7 days";
 "%1$@ used" = "%1$@ used";
 "%1$@ will renew" = "%1$@ will renew";
 "%1$@ · %2$@" = "%1$@ · %2$@";
+"%1$@ · %2$@ in the session window, %3$@ today, %4$@ in 7 days. Read from cache (7 days): %5$@. Last used: %6$@." = "%1$@ · %2$@ in the session window, %3$@ today, %4$@ in 7 days. Read from cache (7 days): %5$@. Last used: %6$@.";
 "%1$@ · %2$@ left" = "%1$@ · %2$@ left";
 "%1$@ — stop" = "%1$@ — stop";
 "%1$@: %2$@" = "%1$@: %2$@";
+"%1$@: %2$@ tokens (%3$@ from cache)" = "%1$@: %2$@ tokens (%3$@ from cache)";
 "%1$@: loading…" = "%1$@: loading…";
 "%1$d W max." = "%1$d W max.";
 "%1$d active" = "%1$d active";
@@ -40,6 +44,7 @@
 "%1$d port will close." = "%1$d port will close.";
 "%1$d ports · %2$d programs" = "%1$d ports · %2$d programs";
 "%1$d records deleted." = "%1$d records deleted.";
+"%1$d sessions working" = "%1$d sessions working";
 "%1$d updates" = "%1$d updates";
 "%1$d values moved, %2$d records could not be read." = "%1$d values moved, %2$d records could not be read.";
 "%1$d values moved." = "%1$d values moved.";
@@ -401,7 +406,9 @@
 "Language, startup and personal preferences." = "Language, startup and personal preferences.";
 "Large" = "Large";
 "Large icons" = "Large icons";
+"Last 24 hours" = "Last 24 hours";
 "Last 7 days" = "Last 7 days";
+"Last activity: %1$@" = "Last activity: %1$@";
 "Last checked: %1$@" = "Last checked: %1$@";
 "Last error: %1$@" = "Last error: %1$@";
 "Last seven days" = "Last seven days";
@@ -451,6 +458,7 @@
 "Minimal" = "Minimal";
 "Minimal previews" = "Minimal previews";
 "Minimized windows" = "Minimized windows";
+"Models" = "Models";
 "Modules" = "Modules";
 "Modules: %1$@" = "Modules: %1$@";
 "Monthly" = "Monthly";
@@ -475,6 +483,7 @@
 "Next payment" = "Next payment";
 "Next prayer" = "Next prayer";
 "Next renewal: %1$@ · %2$d days" = "Next renewal: %1$@ · %2$d days";
+"No Claude Code or Codex sessions in the last 7 days." = "No Claude Code or Codex sessions in the last 7 days.";
 "No Claude session" = "No Claude session";
 "No Codex session" = "No Codex session";
 "No apps playing audio" = "No apps playing audio";
@@ -496,6 +505,7 @@
 "No results" = "No results";
 "No screen capture while switching from these apps, and no previews of their windows." = "No screen capture while switching from these apps, and no previews of their windows.";
 "No services" = "No services";
+"No session is working right now" = "No session is working right now";
 "No source for %1$@" = "No source for %1$@";
 "No updates." = "No updates.";
 "No windows found" = "No windows found";
@@ -596,6 +606,8 @@
 "Quotas" = "Quotas";
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase, and similar servers";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json.";
+"Read from local session logs; prompts and replies are never read." = "Read from local session logs; prompts and replies are never read.";
+"Reading sessions…" = "Reading sessions…";
 "Reads upcoming events. Used by the Calendar module." = "Reads upcoming events. Used by the Calendar module.";
 "Recorded. Hâl handles this macOS shortcut while the switcher is enabled." = "Recorded. Hâl handles this macOS shortcut while the switcher is enabled.";
 "Recurring payments" = "Recurring payments";
@@ -654,6 +666,7 @@
 "Session" = "Session";
 "Session (%1$d hours)" = "Session (%1$d hours)";
 "Session (5 hours)" = "Session (5 hours)";
+"Sessions" = "Sessions";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted.";
 "Settings" = "Settings";
 "Settings › Prayer" = "Settings › Prayer";
@@ -755,6 +768,7 @@
 "Tunisia" = "Tunisia";
 "Turn on workout, meds & supplements, or nutrition tracking in Settings > Health." = "Turn on workout, meds & supplements, or nutrition tracking in Settings > Health.";
 "Umm al-Qura (Makkah)" = "Umm al-Qura (Makkah)";
+"Unknown model" = "Unknown model";
 "Unlimited" = "Unlimited";
 "Unlock" = "Unlock";
 "Unmute" = "Unmute";
@@ -762,6 +776,7 @@
 "Until full" = "Until full";
 "Until…" = "Until…";
 "Untitled" = "Untitled";
+"Untitled session" = "Untitled session";
 "Update Homebrew packages…" = "Update Homebrew packages…";
 "Update now" = "Update now";
 "Update skipped" = "Update skipped";
@@ -785,6 +800,7 @@
 "Used in the board greeting." = "Used in the board greeting.";
 "Used to block input during Cleaning mode and to list and focus individual windows in the switcher." = "Used to block input during Cleaning mode and to list and focus individual windows in the switcher.";
 "Version, data sources and diagnostics." = "Version, data sources and diagnostics.";
+"Very close to the limit" = "Very close to the limit";
 "Video (MP4)" = "Video (MP4)";
 "Video downloader" = "Video downloader";
 "Video link" = "Video link";
@@ -826,6 +842,8 @@
 "Without it cleaning mode won’t start, so you can’t get stuck with a locked keyboard." = "Without it cleaning mode won’t start, so you can’t get stuck with a locked keyboard.";
 "Work" = "Work";
 "Work apps" = "Work apps";
+"Working now" = "Working now";
+"Working · %1$@" = "Working · %1$@";
 "Working…" = "Working…";
 "Workout" = "Workout";
 "Workout tracking" = "Workout tracking";
@@ -855,6 +873,7 @@
 "grok command not found. Install Grok, then run grok login in Terminal." = "grok command not found. Install Grok, then run grok login in Terminal.";
 "in %1$d days" = "in %1$d days";
 "in 1 day" = "in 1 day";
+"just now" = "just now";
 "lid" = "lid";
 "loading" = "loading";
 "location not chosen" = "location not chosen";
@@ -875,6 +894,7 @@
 "python3 not found" = "python3 not found";
 "ready" = "ready";
 "running…" = "running…";
+"started %1$@" = "started %1$@";
 "system" = "system";
 "this app" = "this app";
 "today" = "today";
@@ -883,6 +903,7 @@
 "up to date" = "up to date";
 "version %1$@ (%2$@)" = "version %1$@ (%2$@)";
 "waiting" = "waiting";
+"window · today · 7 days" = "window · today · 7 days";
 "yt-dlp exited with code %1$d" = "yt-dlp exited with code %1$d";
 "yt-dlp is missing" = "yt-dlp is missing";
 "yt-dlp not found." = "yt-dlp not found.";

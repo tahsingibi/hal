@@ -323,7 +323,8 @@ struct UsageService {
         switch (raw ?? "").lowercased() {
         case "", "normal": return nil
         case "warning": return L("Limite yaklaşıldı", "Near the limit")
-        case "critical", "exceeded": return L("Limit doldu", "Limit reached")
+        case "critical": return L("Limite çok yakın", "Very close to the limit")
+        case "exceeded", "limited", "rejected": return L("Limit doldu", "Limit reached")
         default: return raw
         }
     }

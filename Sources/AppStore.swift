@@ -20,6 +20,10 @@ final class AppStore: ObservableObject {
         }
     }
     @Published var quotas: [QuotaGroup] = []
+    /// Claude Code ve Codex oturumları ile model başına token kullanımı (yerel günlüklerden).
+    @Published var agentActivity = AgentActivitySnapshot()
+    private var activityTimer: Timer?
+    private var activityRunning = false
     /// Display-only rotation; never changes the Today board’s best-quota metric.
     var menuBarQuotaID: String?
     var rotatingQuota: QuotaGroup? {
@@ -91,6 +95,7 @@ final class AppStore: ObservableObject {
         }
         Task { await bootstrap() }
         startTick()
+        startActivityTimer()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 180, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 await self?.refresh()
@@ -141,9 +146,12 @@ final class AppStore: ObservableObject {
             ]
         case .usage:
             // Bütün sağlayıcılar tek sayfada; menü çubuğu kimlikleri `visibleQuotaIDs`'ten gelir.
-            return quotas.isEmpty ? [] : [
-                ModulePage(module: .usage, item: nil, title: L("Kotalar", "Quotas"), icon: .app, menuBarID: nil)
-            ]
+            guard !quotas.isEmpty else { return [] }
+            var pages = [ModulePage(module: .usage, item: nil, title: L("Kotalar", "Quotas"), icon: .app, menuBarID: nil)]
+            if settings.claudeEnabled || settings.codexEnabled {
+                pages.append(ModulePage(module: .usage, item: "sessions", title: L("Oturumlar", "Sessions"), icon: .app, menuBarID: nil))
+            }
+            return pages
         case .prayer:
             return [
                 ModulePage(module: .prayer, item: nil, title: L("Vakitler", "Prayer times"), icon: .prayer, menuBarID: "prayer")
@@ -934,9 +942,10 @@ final class AppStore: ObservableObject {
 
     func select(_ target: DetailTarget) {
         hoverCollapseWork?.cancel()
-        if target.module == .usage, let item = target.item { lastQuotaID = item }
+        if target.module == .usage, let item = target.item, item != "sessions" { lastQuotaID = item }
         // Kotaların tek sayfası var; sağlayıcı kimliği yalnızca hangi kartın öne çıkacağını söyler.
-        let target = target.module == .usage ? DetailTarget(module: .usage) : target
+        // Oturumlar ayrı bir sayfadır ve korunur.
+        let target = target.module == .usage && target.item != "sessions" ? DetailTarget(module: .usage) : target
         selection = target
         persistSelection(target)
         setExpanded(true)
@@ -1059,6 +1068,7 @@ final class AppStore: ObservableObject {
         await emitQuotaAlerts(for: freshQuotas)
         quotas = freshQuotas
         prayers = freshPrayers
+        await refreshActivity()
         if settings.isModuleEnabled(.calendar) {
             CalendarService.shared.reload(now: Date())
         }
@@ -1418,6 +1428,42 @@ final class AppStore: ObservableObject {
         guard expanded != value else { return }
         expanded = value
         startTick()
+        startActivityTimer()
+        if value { Task { await refreshActivity() } }
+    }
+
+    // MARK: - Ajan etkinliği
+
+    /// Günlükler yalnızca eklenen kısımlarıyla okunur; tarama ucuzdur. Panel
+    /// açıkken "çalışıyor" durumu güncel kalsın diye daha sık bakılır.
+    private func startActivityTimer() {
+        activityTimer?.invalidate()
+        let interval: TimeInterval = expanded ? 15 : 60
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.refreshActivity() }
+        }
+        timer.tolerance = expanded ? 3 : 15
+        RunLoop.main.add(timer, forMode: .common)
+        activityTimer = timer
+    }
+
+    func refreshActivity() async {
+        guard settings.isModuleEnabled(.usage), settings.claudeEnabled || settings.codexEnabled,
+              !activityRunning else { return }
+        activityRunning = true
+        defer { activityRunning = false }
+        agentActivity = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
+    }
+
+    /// Sağlayıcının 5 saatlik oturum penceresinin başladığı an; kotadan bilinir.
+    private var activityWindowStarts: [ProviderKind: Date] {
+        var starts: [ProviderKind: Date] = [:]
+        for group in quotas where group.kind == .claude || group.kind == .codex {
+            guard let window = group.windows.first(where: { $0.windowMinutes == 300 }),
+                  let resets = window.resetsAt else { continue }
+            starts[group.kind] = resets.addingTimeInterval(-300 * 60)
+        }
+        return starts
     }
 
     private func startTick() {
