@@ -448,6 +448,7 @@ struct SettingsView: View {
             }
 
             SettingsCard(title: L("Menü çubuğu", "Menu bar")) {
+                if store.settings.menuBarStyle == .separate {
                 SettingsToggleRow(
                     title: L("Kotaları tek alanda sırayla göster", "Show quotas in one rotating item"),
                     detail: L(
@@ -457,10 +458,18 @@ struct SettingsView: View {
                     symbol: "rectangle.stack",
                     isOn: $store.settings.menuBarCollapsed
                 )
+                Divider()
+                }
                 let visible = quotaVisibilityItems
                 if !visible.isEmpty {
-                    Divider()
-                    SettingsRow(symbol: "menubar.rectangle", title: L("Menü çubuğunda göster", "Show in menu bar"))
+                    SettingsRow(symbol: "menubar.rectangle",
+                                title: store.settings.menuBarStyle == .single
+                                    ? L("Menü çubuğu özetinde say", "Count in the menu bar digest")
+                                    : L("Menü çubuğunda göster", "Show in menu bar"),
+                                caption: store.settings.menuBarStyle == .single
+                                    ? L("En dolu kota bunlar arasından seçilir. Görünüm Ayarlar › Menü çubuğu’ndan değişir.",
+                                        "The fullest quota is picked from these. Change the style in Settings › Menu bar.")
+                                    : nil)
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(visible, id: \.id) { item in
                             visibilityToggle(item.title, id: item.id)
@@ -969,6 +978,8 @@ struct SettingsView: View {
 
     private var menuBarTab: some View {
         VStack(alignment: .leading, spacing: 20) {
+            menuBarStyleCard
+
             SettingsCard(
                 title: L("Panel sekmeleri", "Panel tabs"),
                 footer: L("Sıra ve görünürlük menü çubuğu panelindeki sekmelere uygulanır.",
@@ -1004,18 +1015,20 @@ struct SettingsView: View {
                 }
             }
 
-            SettingsCard(title: L("Menü çubuğu", "Menu bar")) {
-                SettingsRow(symbol: "moon.stars", title: L("Namaz vakitleri", "Prayer times"),
-                            caption: L("Kota ikonları Ayarlar › Kotalar’dan yönetilir.",
-                                       "Quota icons are managed in Settings › Quotas.")) {
-                    Toggle(L("Namaz vakitleri", "Prayer times"), isOn: Binding(
-                        get: { store.isMenuBarVisible("prayer") },
-                        set: { store.setMenuBarVisible("prayer", $0) }
-                    ))
-                    .labelsHidden()
-                    .toggleStyle(.switch)
+            SettingsCard(title: L("Tıklama ve ekranlar", "Click and displays")) {
+                if store.settings.menuBarStyle == .separate {
+                    SettingsRow(symbol: "moon.stars", title: L("Namaz vakitleri", "Prayer times"),
+                                caption: L("Kota ikonları Ayarlar › Kotalar’dan yönetilir.",
+                                           "Quota icons are managed in Settings › Quotas.")) {
+                        Toggle(L("Namaz vakitleri", "Prayer times"), isOn: Binding(
+                            get: { store.isMenuBarVisible("prayer") },
+                            set: { store.setMenuBarVisible("prayer", $0) }
+                        ))
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                    }
+                    Divider()
                 }
-                Divider()
                 SettingsMenuRow(
                     symbol: "cursorarrow.click",
                     title: L("İkona tıklayınca aç", "Open on icon click"),
@@ -1037,6 +1050,39 @@ struct SettingsView: View {
                     symbol: "display.2",
                     isOn: $store.settings.mirrorToOtherDisplays
                 )
+            }
+        }
+    }
+
+    /// Menü çubuğunda Hâl: tek öğe ve yanında kısa özet ya da her şey ayrı öğe.
+    private var menuBarStyleCard: some View {
+        SettingsCard(
+            title: L("Menü çubuğu", "Menu bar"),
+            footer: store.settings.menuBarStyle == .single
+                ? L("Tek Hâl simgesi; yanında en dolu kota ve sıradaki vakit. Bir ajan çalışırken başta yeşil nokta belirir. Ayrıntılar panelde.",
+                    "One Hâl icon with the fullest quota and the next prayer time beside it. A green dot appears while an agent works. Details are in the panel.")
+                : L("Her kota ve namaz vakti menü çubuğunda ayrı öğe olarak durur.",
+                    "Each quota and the prayer time get their own menu bar item.")
+        ) {
+            SettingsSegmentRow(symbol: "menubar.rectangle", title: L("Görünüm", "Style"),
+                               selection: $store.settings.menuBarStyle) {
+                ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }
+            }
+            if store.settings.menuBarStyle == .single {
+                Divider()
+                SettingsToggleRow(title: L("En dolu kota", "Fullest quota"),
+                                  detail: L("İlk bloklayacak olan; ör. “Claude 91%”.", "The one that blocks you first, e.g. “Claude 91%”."),
+                                  symbol: "gauge.with.dots.needle.67percent",
+                                  isOn: $store.settings.menuBarShowsQuota)
+                SettingsToggleRow(title: L("Sıradaki vakit", "Next prayer time"),
+                                  detail: L("ör. “Yatsı 19:33”.", "e.g. “Isha 19:33”."),
+                                  symbol: "moon.stars",
+                                  isOn: $store.settings.menuBarShowsPrayer)
+                SettingsToggleRow(title: L("Çalışan ajan işareti", "Working agent dot"),
+                                  detail: L("Claude Code ya da Codex bir görev üzerinde çalışırken yeşil nokta.",
+                                            "A green dot while Claude Code or Codex works on a task."),
+                                  symbol: "circle.fill",
+                                  isOn: $store.settings.menuBarShowsAgents)
             }
         }
     }

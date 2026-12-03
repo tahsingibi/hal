@@ -146,12 +146,10 @@ final class AppStore: ObservableObject {
             ]
         case .usage:
             // Bütün sağlayıcılar tek sayfada; menü çubuğu kimlikleri `visibleQuotaIDs`'ten gelir.
-            guard !quotas.isEmpty else { return [] }
-            var pages = [ModulePage(module: .usage, item: nil, title: L("Kotalar", "Quotas"), icon: .app, menuBarID: nil)]
-            if settings.claudeEnabled || settings.codexEnabled {
-                pages.append(ModulePage(module: .usage, item: "sessions", title: L("Oturumlar", "Sessions"), icon: .app, menuBarID: nil))
-            }
-            return pages
+            // Kotalar, model kullanımı ve ajan oturumları tek sayfada.
+            return quotas.isEmpty ? [] : [
+                ModulePage(module: .usage, item: nil, title: L("Kotalar", "Quotas"), icon: .app, menuBarID: nil)
+            ]
         case .prayer:
             return [
                 ModulePage(module: .prayer, item: nil, title: L("Vakitler", "Prayer times"), icon: .prayer, menuBarID: "prayer")
@@ -831,6 +829,8 @@ final class AppStore: ObservableObject {
     }
 
     var menuBarIDs: [String] {
+        // Tek öğe: menü çubuğunda yalnızca Hâl; okumalar onun yanında.
+        if settings.menuBarStyle == .single { return [] }
         var ids = visibleQuotaIDs
         // Toplu modda kotalar tek bir özet ikona iner; diğer modüller ayrı kalır.
         if settings.menuBarCollapsed, !ids.isEmpty {
@@ -844,6 +844,45 @@ final class AppStore: ObservableObject {
             }
         }
         return ids
+    }
+
+    /// Tek öğe modunda Hâl simgesinin yanındaki kısa özet: en dolu kota ve
+    /// sıradaki vakit. Bir ajan çalışıyorsa başta yeşil nokta durur.
+    struct MenuBarDigest: Equatable {
+        var agentsWorking = 0
+        var parts: [String] = []
+        var tooltip: [String] = []
+    }
+
+    var menuBarDigest: MenuBarDigest {
+        var digest = MenuBarDigest()
+        if settings.menuBarShowsAgents, settings.isModuleEnabled(.usage) {
+            let working = agentActivity.sessions.filter { session in
+                session.isWorking(at: now)
+                    && ((session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled))
+            }
+            digest.agentsWorking = working.count
+            if !working.isEmpty {
+                digest.tooltip.append(Lf("%1$d ajan oturumu çalışıyor", "%1$d agent sessions working", working.count))
+            }
+        }
+        if settings.menuBarShowsQuota, settings.isModuleEnabled(.usage) {
+            let visible = Set(visibleQuotaIDs)
+            let ready = quotas.filter { visible.contains($0.id) && $0.status == .ready && $0.headlinePercent != nil }
+            // En dolu kota: ilk bloklayacak olan o.
+            if let fullest = ready.max(by: { ($0.headlinePercent ?? 0) < ($1.headlinePercent ?? 0) }) {
+                digest.parts.append("\(fullest.name) \(fullest.menuBarTitle)")
+            }
+            for group in quotas where visible.contains(group.id) {
+                digest.tooltip.append("\(group.name): \(group.menuBarTitle)")
+            }
+        }
+        if settings.menuBarShowsPrayer, settings.isModuleEnabled(.prayer), settings.hasLocation, let next = nextPrayer {
+            let clock = TimeFormatters.clock(next.time)
+            digest.parts.append("\(next.localizedName) \(clock)")
+            digest.tooltip.append("\(next.localizedName) \(clock)")
+        }
+        return digest
     }
 
     /// Menü çubuğundaki bir ikona **tıklanınca** açılacak hedef.
@@ -942,10 +981,9 @@ final class AppStore: ObservableObject {
 
     func select(_ target: DetailTarget) {
         hoverCollapseWork?.cancel()
-        if target.module == .usage, let item = target.item, item != "sessions" { lastQuotaID = item }
+        if target.module == .usage, let item = target.item { lastQuotaID = item }
         // Kotaların tek sayfası var; sağlayıcı kimliği yalnızca hangi kartın öne çıkacağını söyler.
-        // Oturumlar ayrı bir sayfadır ve korunur.
-        let target = target.module == .usage && target.item != "sessions" ? DetailTarget(module: .usage) : target
+        let target = target.module == .usage ? DetailTarget(module: .usage) : target
         selection = target
         persistSelection(target)
         setExpanded(true)
