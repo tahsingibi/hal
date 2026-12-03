@@ -6,6 +6,23 @@
     <description>Hâl güncellemeleri</description>
     <language>tr</language>
     <item>
+      <title>1.3.0</title>
+      <pubDate>Thu, 03 Dec 2026 21:30:00 +0300</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <ul>
+          <li>Tek menü çubuğu öğesi: logolarıyla dönen kotalar, Hâl logosu ve vakit</li>
+          <li>Ajan durumu: çalışırken yeşil, soru sorduğunda turuncu nokta</li>
+          <li>Oturumlar kendi sağlayıcısının altında; tıklayınca pencereye gider</li>
+          <li>Bugün özeti ve birden fazla Claude Code profili</li>
+          <li>Sadeleşen panel: Sistem sekmesi, Araçlar’da video indirici</li>
+        </ul>
+      ]]></description>
+      <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.3.0/Hal-1.3.0.zip" sparkle:edSignature="oPC591z3hEUeODKmEKcsC9+C9gTb0i8twTub3lH10g/QwC0iQj9YWZhrXiW2AWpnu1yw384Iywauu9JQoGXrBg==" sparkle:version="5" sparkle:shortVersionString="1.3.0" length="6296309" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.2.0</title>
       <pubDate>Thu, 05 Nov 2026 19:40:00 +0300</pubDate>
       <sparkle:version>4</sparkle:version>

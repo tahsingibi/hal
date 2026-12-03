@@ -862,14 +862,14 @@ final class AppStore: ObservableObject {
         /// Ajan senden bir şey bekliyorsa ne beklediği.
         var attention: AgentAttention?
         /// Dönen kota okuması; yoksa nil.
-        var quota: (id: String, icon: BrandIcon, text: String)?
+        var quota: (id: String, icon: BrandIcon, text: String, percent: Double)?
         /// Sıradaki vaktin saati ("19:20"); kapalıysa nil.
         var prayer: String?
         var tooltip: [String] = []
 
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.agents == rhs.agents && lhs.attention == rhs.attention && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
-                && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text
+                && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text && lhs.quota?.percent == rhs.quota?.percent
         }
     }
 
@@ -908,7 +908,8 @@ final class AppStore: ObservableObject {
             let current = quotas.first { $0.id == menuBarQuotaID && rotation.contains($0.id) }
                 ?? rotation.lazy.compactMap { id in self.quotas.first { $0.id == id } }.first
             if let current {
-                digest.quota = (current.id, BrandIcon.from(id: current.kind == .claude ? "claude" : current.id), current.menuBarTitle)
+                digest.quota = (current.id, BrandIcon.from(id: current.kind == .claude ? "claude" : current.id),
+                                current.menuBarTitle, current.headlinePercent ?? 0)
             }
             for id in rotation {
                 if let group = quotas.first(where: { $0.id == id }) { digest.tooltip.append("\(group.name): \(group.menuBarTitle)") }

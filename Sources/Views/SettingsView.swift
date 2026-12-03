@@ -447,39 +447,6 @@ struct SettingsView: View {
                 }
             }
 
-            SettingsCard(title: L("Menü çubuğu", "Menu bar")) {
-                if store.settings.menuBarStyle == .separate {
-                SettingsToggleRow(
-                    title: L("Kotaları tek alanda sırayla göster", "Show quotas in one rotating item"),
-                    detail: L(
-                        "Açık sağlayıcıların kalan kotası menü çubuğunda tek bir alanda 3,5 saniyede bir sırayla gösterilir.",
-                        "The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds."
-                    ),
-                    symbol: "rectangle.stack",
-                    isOn: $store.settings.menuBarCollapsed
-                )
-                Divider()
-                }
-                let visible = quotaVisibilityItems
-                if !visible.isEmpty {
-                    SettingsRow(symbol: "menubar.rectangle",
-                                title: store.settings.menuBarStyle == .single
-                                    ? L("Menü çubuğunda sırayla göster", "Rotate in the menu bar")
-                                    : L("Menü çubuğunda göster", "Show in menu bar"),
-                                caption: store.settings.menuBarStyle == .single
-                                    ? L("Açık olanlar Hâl öğesinde logolarıyla sırayla döner. Görünüm Ayarlar › Menü çubuğu’ndan değişir.",
-                                        "The ones turned on rotate with their logos in the Hâl item. Change the style in Settings › Menu bar.")
-                                    : nil)
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(visible, id: \.id) { item in
-                            visibilityToggle(item.title, id: item.id)
-                        }
-                    }
-                    .toggleStyle(TrailingSwitchToggleStyle())
-                    .padding(.leading, settingsRowTextInset)
-                }
-            }
-
             customQuotaCard
 
             HStack(spacing: 10) {
@@ -1068,12 +1035,38 @@ struct SettingsView: View {
                                selection: $store.settings.menuBarStyle) {
                 ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }
             }
+            if store.settings.menuBarStyle == .separate {
+                Divider()
+                SettingsToggleRow(
+                    title: L("Kotaları tek alanda sırayla göster", "Show quotas in one rotating item"),
+                    detail: L("Açık sağlayıcıların kotası menü çubuğunda tek bir alanda sırayla gösterilir.",
+                              "Each enabled provider’s quota rotates in one menu bar item."),
+                    symbol: "rectangle.stack",
+                    isOn: $store.settings.menuBarCollapsed
+                )
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(quotaVisibilityItems, id: \.id) { item in
+                        visibilityToggle(item.title, id: item.id)
+                    }
+                }
+                .toggleStyle(TrailingSwitchToggleStyle())
+                .padding(.leading, settingsRowTextInset)
+            }
             if store.settings.menuBarStyle == .single {
                 Divider()
                 SettingsToggleRow(title: L("Kotalar", "Quotas"),
                                   detail: L("Açık sağlayıcılar logosu ve yüzdesiyle sırayla döner.", "Enabled providers rotate with their logo and percentage."),
                                   symbol: "gauge.with.dots.needle.67percent",
                                   isOn: $store.settings.menuBarShowsQuota)
+                if store.settings.menuBarShowsQuota, !quotaVisibilityItems.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(quotaVisibilityItems, id: \.id) { item in
+                            visibilityToggle(item.title, id: item.id)
+                        }
+                    }
+                    .toggleStyle(TrailingSwitchToggleStyle())
+                    .padding(.leading, settingsRowTextInset)
+                }
                 SettingsToggleRow(title: L("Sıradaki vakit", "Next prayer time"),
                                   detail: L("Hâl logosunun yanında saati; ör. 19:33.", "Its time beside the Hâl logo, e.g. 19:33."),
                                   symbol: "moon.stars",

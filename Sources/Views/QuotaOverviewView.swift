@@ -10,13 +10,22 @@ struct QuotaOverviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(store.quotas.enumerated()), id: \.element.id) { index, group in
+            ForEach(Array(orderedGroups.enumerated()), id: \.element.id) { index, group in
                 if index > 0 {
                     Divider().opacity(0.4).padding(.vertical, 12)
                 }
                 QuotaProviderSection(group: group, now: store.now, onSettings: onSettings)
             }
         }
+    }
+}
+
+extension QuotaOverviewView {
+    /// Kullanılmayan sağlayıcılar (kota boş, son 24 saatte oturum yok) en sona iner.
+    var orderedGroups: [QuotaGroup] {
+        let now = store.now
+        func quiet(_ group: QuotaGroup) -> Bool { QuotaProviderSection.isQuiet(group, activity: store.agentActivity, now: now) }
+        return store.quotas.filter { !quiet($0) } + store.quotas.filter(quiet)
     }
 }
 
@@ -37,6 +46,14 @@ private struct QuotaProviderSection: View {
     /// Claude ve Codex hesaplarının yerel oturum günlükleri var.
     private var isAgent: Bool { group.kind == .claude || group.kind == .codex }
 
+    /// Hazır, bütün pencereleri boş ve son 24 saatte oturumu olmayan sağlayıcı:
+    /// tam bölüm yerine tek satır.
+    static func isQuiet(_ group: QuotaGroup, activity: AgentActivitySnapshot, now: Date) -> Bool {
+        guard group.status == .ready, group.resetCredits?.available ?? 0 == 0 else { return false }
+        guard group.meteredWindows.allSatisfy({ $0.current(at: now).clampedPercent < 0.005 }) else { return false }
+        return !activity.sessions.contains { $0.account == group.id && now.timeIntervalSince($0.lastActivity) < 24 * 3600 }
+    }
+
     /// Okumadan bu yana yenilenen pencereler sıfırdan başlar.
     private var windows: [QuotaWindow] { group.windows.map { $0.current(at: now) } }
 
@@ -47,6 +64,34 @@ private struct QuotaProviderSection: View {
     }
 
     var body: some View {
+        if Self.isQuiet(group, activity: store.agentActivity, now: now) && !expanded {
+            quietRow
+        } else {
+            fullBody
+        }
+    }
+
+    /// Kullanılmayan sağlayıcı: logo, ad ve "kullanılmıyor"; tıklayınca açılır.
+    private var quietRow: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { expanded = true }
+        } label: {
+            HStack(spacing: 7) {
+                Image(nsImage: BrandIcon.from(id: group.kind == .claude ? "claude" : group.id).image(dark: colorScheme == .dark, size: 14))
+                    .resizable().interpolation(.high).frame(width: 14, height: 14)
+                    .opacity(0.7)
+                Text(group.name).font(.system(size: 12.5, weight: .medium)).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Text(L("kullanılmıyor · %0", "unused · 0%"))
+                    .font(.system(size: 11)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.down").imageScale(.small).foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var fullBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
             switch group.status {
@@ -66,7 +111,6 @@ private struct QuotaProviderSection: View {
                     MoreLessButton(expanded: $expanded)
                 }
                 if isAgent {
-                    AgentAccountUsageView(account: group.id)
                     AgentSessionList(account: group.id)
                         .padding(.top, 2)
                 }

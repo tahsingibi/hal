@@ -121,13 +121,13 @@ enum TimeFormatters {
         if hours >= 24 {
             let days = hours / 24
             let rest = hours % 24
-            return Language.isEnglish ? "\(days)d \(rest)h" : "\(days)g \(rest)s"
+            return Language.isEnglish ? "\(days)d \(rest)h" : "\(days) g \(rest) sa"
         }
         if hours > 0 {
-            return Language.isEnglish ? "\(hours)h \(minutes)m" : "\(hours)s \(minutes)dk"
+            return Language.isEnglish ? "\(hours)h \(minutes)m" : "\(hours) sa \(minutes) dk"
         }
         let shown = max(minutes, 1)
-        return Language.isEnglish ? "\(shown)m" : "\(shown)dk"
+        return Language.isEnglish ? "\(shown)m" : "\(shown) dk"
     }
 
     static func weekdayInitial(_ date: Date) -> String {
@@ -158,9 +158,9 @@ enum TimeFormatters {
         let hours = total / 3600
         let minutes = (total % 3600) / 60
         if hours > 0 {
-            return Language.isEnglish ? "\(hours)h \(minutes)m" : "\(hours)s \(minutes)dk"
+            return Language.isEnglish ? "\(hours)h \(minutes)m" : "\(hours) sa \(minutes) dk"
         }
-        return Language.isEnglish ? "\(minutes)m" : "\(minutes)dk"
+        return Language.isEnglish ? "\(minutes)m" : "\(minutes) dk"
     }
 
     static func resetPhrase(_ date: Date?) -> String {

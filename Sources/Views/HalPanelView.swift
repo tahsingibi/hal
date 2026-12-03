@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The sections of the menu bar panel, one icon tab each.
 enum PanelSection: String, CaseIterable, Identifiable {
-    case personal, quotas, calendar, downloader, keepAwake, displays, sound, power, tools, controls
+    case personal, quotas, calendar, system, tools, controls
 
     var id: String { rawValue }
 
@@ -12,11 +12,7 @@ enum PanelSection: String, CaseIterable, Identifiable {
         case .personal: return L("Kişisel", "Personal")
         case .quotas: return L("Kotalar", "Quotas")
         case .calendar: return L("Takvim", "Calendar")
-        case .downloader: return L("Video indirici", "Video downloader")
-        case .keepAwake: return L("Uyanık tut", "Keep awake")
-        case .displays: return L("Ekranlar", "Displays")
-        case .sound: return L("Ses", "Sound")
-        case .power: return L("Güç", "Power")
+        case .system: return L("Sistem", "System")
         case .tools: return L("Araçlar", "Tools")
         case .controls: return L("Kontroller", "Controls")
         }
@@ -27,11 +23,7 @@ enum PanelSection: String, CaseIterable, Identifiable {
         case .personal: return "person.crop.circle"
         case .quotas: return "gauge.with.dots.needle.67percent"
         case .calendar: return "calendar"
-        case .downloader: return "arrow.down.circle"
-        case .keepAwake: return "moon.zzz.fill"
-        case .displays: return "display.2"
-        case .sound: return "speaker.wave.2"
-        case .power: return "bolt.fill"
+        case .system: return "desktopcomputer"
         case .tools: return "wrench.and.screwdriver.fill"
         case .controls: return "switch.2"
         }
@@ -41,6 +33,31 @@ enum PanelSection: String, CaseIterable, Identifiable {
     static let personalModules: [ModuleKind] = [.today, .focus, .prayer, .fitness, .money]
 }
 
+/// Sistem sekmesinin alt sayfaları: Mac'in kendisiyle ilgili hızlı denetimler.
+enum SystemPage: String, CaseIterable, Identifiable {
+    case keepAwake, displays, sound, power
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .keepAwake: return L("Uyanık tut", "Keep awake")
+        case .displays: return L("Ekranlar", "Displays")
+        case .sound: return L("Ses", "Sound")
+        case .power: return L("Güç", "Power")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .keepAwake: return "moon.zzz.fill"
+        case .displays: return "display.2"
+        case .sound: return "speaker.wave.2"
+        case .power: return "bolt.fill"
+        }
+    }
+}
+
 /// The menu bar panel: the app's name, a row of section icons that always
 /// fits, the selected section in a card, and Settings / Keep awake / Quit.
 struct HalPanelView: View {
@@ -48,6 +65,7 @@ struct HalPanelView: View {
     var onSettings: (SettingsTab) -> Void
     @AppStorage("hal.panel.section") private var sectionRaw = PanelSection.personal.rawValue
     @AppStorage("hal.panel.personal") private var personalRaw = ModuleKind.today.rawValue
+    @AppStorage("hal.panel.system") private var systemRaw = SystemPage.keepAwake.rawValue
     @AppStorage(PanelLayout.orderKey) private var orderRaw = ""
     @AppStorage(PanelLayout.hiddenKey) private var hiddenRaw = ""
     @State private var tool: PanelTool?
@@ -71,12 +89,14 @@ struct HalPanelView: View {
 
     private var section: PanelSection {
         let wanted = PanelSection(rawValue: sectionRaw) ?? .personal
-        return sections.contains(wanted) ? wanted : (sections.first ?? .keepAwake)
+        return sections.contains(wanted) ? wanted : (sections.first ?? .system)
     }
 
     private var personalModules: [ModuleKind] {
         PanelSection.personalModules.filter(store.settings.isModuleEnabled)
     }
+
+    private var systemPage: SystemPage { SystemPage(rawValue: systemRaw) ?? .keepAwake }
 
     private var personalModule: ModuleKind {
         let wanted = ModuleKind(rawValue: personalRaw) ?? .today
@@ -213,16 +233,21 @@ struct HalPanelView: View {
             card {
                 DetailPopoverView(embeddedModule: .calendar, onSettings: onSettings, onNavigate: navigate)
             }
-        case .downloader:
-            card { DownloaderForm(showsFolder: true) }
-        case .keepAwake:
-            KeepAwakePanel { onSettings(.wake) }
-        case .displays:
-            DisplayQuickPanel { onSettings(.displays) }
-        case .sound:
-            VolumeMixerPanel()
-        case .power:
-            card(bottomPadding: 4) { PowerPanel() }
+        case .system:
+            VStack(alignment: .leading, spacing: 12) {
+                PersonalTabBar(items: SystemPage.allCases.map {
+                    PersonalTabBar<SystemPage>.Item(id: $0, title: $0.title, symbol: $0.symbol)
+                }, selection: Binding(get: { systemPage }, set: { systemRaw = $0.rawValue }))
+                Group {
+                    switch systemPage {
+                    case .keepAwake: KeepAwakePanel { onSettings(.wake) }
+                    case .displays: DisplayQuickPanel { onSettings(.displays) }
+                    case .sound: VolumeMixerPanel()
+                    case .power: card(bottomPadding: 4) { PowerPanel() }
+                    }
+                }
+                .id(systemPage)
+            }
         case .tools:
             if let tool {
                 toolDetail(tool)
@@ -250,6 +275,7 @@ struct HalPanelView: View {
         case .homebrew: HomebrewPanel()
         case .updates: UpdatesPanel()
         case .ports: PortsPanel(showsTitle: false)
+        case .downloader: card { DownloaderForm(showsFolder: true) }
         }
     }
 
@@ -300,16 +326,19 @@ struct HalPanelView: View {
             }
         case .quotas: return .quota
         case .calendar: return .calendar
-        case .downloader: return .downloader
-        case .keepAwake: return .wake
-        case .displays: return .displays
-        case .sound: return .mixer
-        case .power: return .general
+        case .system:
+            switch systemPage {
+            case .keepAwake: return .wake
+            case .displays: return .displays
+            case .sound: return .mixer
+            case .power: return .general
+            }
         case .tools:
             switch tool {
             case .homebrew: return .homebrew
             case .updates: return .updates
             case .ports: return .ports
+            case .downloader: return .downloader
             case nil: return .features
             }
         case .controls: return .switcher
@@ -338,10 +367,11 @@ struct HalPanelView: View {
 }
 
 enum PanelTool: Hashable {
-    case homebrew, updates, ports
+    case downloader, homebrew, updates, ports
 
     var title: String {
         switch self {
+        case .downloader: return L("Video indirici", "Video downloader")
         case .homebrew: return "Homebrew"
         case .updates: return L("Güncellemeler", "Updates")
         case .ports: return L("Portlar", "Ports")
@@ -363,6 +393,8 @@ private struct ToolsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            row("arrow.down.circle", L("Video indirici", "Video downloader"),
+                L("Bağlantıdan video ya da ses indir.", "Download video or audio from a link.")) { open(.downloader) }
             row("shippingbox", "Homebrew", L("Paketleri ara, kur ve güncelle.", "Search, install and upgrade packages.")) { open(.homebrew) }
             row("arrow.triangle.2.circlepath", L("Güncellemeler", "Updates"),
                 L("macOS, Homebrew ve uygulama güncellemeleri.", "macOS, Homebrew and app updates.")) { open(.updates) }

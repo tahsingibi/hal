@@ -57,7 +57,7 @@ struct MenuBarDigestView: View {
         HStack(spacing: 7) {
             AgentStatusDot(state: digest.agents, attention: digest.attention)
             if let quota = digest.quota {
-                segment(icon: quota.icon.templateImage(size: 15), text: quota.text)
+                segment(icon: quota.icon.templateImage(size: 15), text: quota.text, tint: Self.tint(quota.percent))
                     .id(quota.id)
                     .transition(reduceMotion ? .opacity : .asymmetric(
                         insertion: .move(edge: .bottom).combined(with: .opacity),
@@ -74,13 +74,21 @@ struct MenuBarDigestView: View {
         .accessibilityHidden(true)
     }
 
-    private func segment(icon: NSImage, text: String?) -> some View {
+    /// Dolmak üzere olan kota paneli açmadan görünsün: %80'de turuncu, %95'te kırmızı.
+    static func tint(_ percent: Double) -> Color? {
+        if percent >= 0.95 { return .red }
+        if percent >= 0.8 { return .orange }
+        return nil
+    }
+
+    private func segment(icon: NSImage, text: String?, tint: Color? = nil) -> some View {
         HStack(spacing: 4) {
             Image(nsImage: icon).renderingMode(.template).resizable().frame(width: 15, height: 15)
             if let text {
                 Text(text)
-                    .font(.system(size: 13))
+                    .font(.system(size: 13, weight: tint == nil ? .regular : .semibold))
                     .monospacedDigit()
+                    .foregroundStyle(tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
                     .lineLimit(1)
                     .fixedSize()
             }

@@ -23,7 +23,7 @@
 "%1$@ will renew" = "%1$@ will renew";
 "%1$@ · %2$@" = "%1$@ · %2$@";
 "%1$@ · %2$@ left" = "%1$@ · %2$@ left";
-"%1$@ · %2$@ tokens in 7 days" = "%1$@ · %2$@ tokens in 7 days";
+"%1$@ · %2$@ tokens in 7 days · click to go to its window" = "%1$@ · %2$@ tokens in 7 days · click to go to its window";
 "%1$@ — stop" = "%1$@ — stop";
 "%1$@: %2$@" = "%1$@: %2$@";
 "%1$@: loading…" = "%1$@: loading…";
@@ -284,11 +284,13 @@
 "Download" = "Download";
 "Download finished" = "Download finished";
 "Download video" = "Download video";
+"Download video or audio from a link." = "Download video or audio from a link.";
 "Download video or audio from links." = "Download video or audio from links.";
 "Download video…" = "Download video…";
 "Downloading" = "Downloading";
 "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew." = "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew.";
 "Duration" = "Duration";
+"Each enabled provider’s quota rotates in one menu bar item." = "Each enabled provider’s quota rotates in one menu bar item.";
 "Each event is notified once; it doesn’t repeat for the same window." = "Each event is notified once; it doesn’t repeat for the same window.";
 "Each quota and the prayer time get their own menu bar item." = "Each quota and the prayer time get their own menu bar item.";
 "Edit app list" = "Edit app list";
@@ -335,6 +337,7 @@
 "Full charge capacity" = "Full charge capacity";
 "General" = "General";
 "Get started" = "Get started";
+"Go to the session’s window" = "Go to the session’s window";
 "Good afternoon" = "Good afternoon";
 "Good evening" = "Good evening";
 "Good morning" = "Good morning";
@@ -654,7 +657,6 @@
 "Review permissions" = "Review permissions";
 "Review prayer, medication, and workout checks." = "Review prayer, medication, and workout checks.";
 "Right" = "Right";
-"Rotate in the menu bar" = "Rotate in the menu bar";
 "Running" = "Running";
 "Russia" = "Russia";
 "Save location" = "Save location";
@@ -690,7 +692,6 @@
 "Show dependencies" = "Show dependencies";
 "Show fullscreen windows" = "Show fullscreen windows";
 "Show in Finder" = "Show in Finder";
-"Show in menu bar" = "Show in menu bar";
 "Show less" = "Show less";
 "Show more" = "Show more";
 "Show on" = "Show on";
@@ -751,8 +752,6 @@
 "The latest changes in Hâl." = "The latest changes in Hâl.";
 "The module using this permission is off. You can revoke access in System Settings." = "The module using this permission is off. You can revoke access in System Settings.";
 "The notification fires at 09:00 on the morning counted back from the renewal day." = "The notification fires at 09:00 on the morning counted back from the renewal day.";
-"The ones turned on rotate with their logos in the Hâl item. Change the style in Settings › Menu bar." = "The ones turned on rotate with their logos in the Hâl item. Change the style in Settings › Menu bar.";
-"The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds." = "The remaining quota of each enabled provider is shown in one menu bar item, rotating every 3.5 seconds.";
 "The summary icon and the general icon shown when no modules are visible always open the board; both represent overall status, not a single item." = "The summary icon and the general icon shown when no modules are visible always open the board; both represent overall status, not a single item.";
 "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh." = "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh.";
 "These conditions work alongside the timer when Always is off. Your Mac stays awake while at least one is met." = "These conditions work alongside the timer when Always is off. Your Mac stays awake while at least one is met.";
@@ -921,6 +920,7 @@
 "today" = "today";
 "unreadable" = "unreadable";
 "until %1$@" = "until %1$@";
+"unused · 0%" = "unused · 0%";
 "up to date" = "up to date";
 "version %1$@ (%2$@)" = "version %1$@ (%2$@)";
 "waiting" = "waiting";
