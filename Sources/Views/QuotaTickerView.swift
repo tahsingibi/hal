@@ -40,3 +40,74 @@ struct QuotaTickerView: View {
 final class QuotaTickerHost: NSHostingView<QuotaTickerView> {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
+
+// MARK: - Tek öğe menü çubuğu
+
+@MainActor final class MenuBarDigestModel: ObservableObject {
+    @Published var digest = AppStore.MenuBarDigest()
+}
+
+/// Menü çubuğundaki tek Hâl öğesi: ajan durumu noktası, sırayla dönen kota
+/// okuması (sağlayıcı logosu ve yüzdesi) ve Hâl logosuyla sıradaki vakit. Hepsi
+/// tek bir öğede, menü çubuğu metniyle aynı boyda ve renkte durur.
+struct MenuBarDigestView: View {
+    @ObservedObject var model: MenuBarDigestModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        let digest = model.digest
+        HStack(spacing: 7) {
+            switch digest.agents {
+            case .idle:
+                EmptyView()
+            case .working:
+                Circle().fill(Color.green).frame(width: 6, height: 6)
+            case .attention:
+                Circle()
+                    .fill(Color.orange)
+                    .frame(width: 7, height: 7)
+                    .opacity(pulse ? 0.35 : 1)
+                    .onAppear {
+                        guard !reduceMotion else { return }
+                        withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
+                    }
+                    .onDisappear { pulse = false }
+            }
+            if let quota = digest.quota {
+                ZStack {
+                    segment(icon: quota.icon.templateImage(size: 15), text: quota.text)
+                        .id(quota.id)
+                        .transition(reduceMotion ? .opacity : .asymmetric(
+                            insertion: .move(edge: .bottom).combined(with: .opacity),
+                            removal: .move(edge: .top).combined(with: .opacity)))
+                }
+                .clipped()
+                .animation(.easeInOut(duration: reduceMotion ? 0.12 : 0.28), value: quota.id)
+            }
+            segment(icon: BrandIcon.app.templateImage(size: 15), text: digest.prayer)
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 22)
+        .foregroundStyle(.primary)
+        .fixedSize()
+        .accessibilityHidden(true)
+    }
+
+    private func segment(icon: NSImage, text: String?) -> some View {
+        HStack(spacing: 4) {
+            Image(nsImage: icon).renderingMode(.template).resizable().frame(width: 15, height: 15)
+            if let text {
+                Text(text)
+                    .font(.system(size: 13))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+        }
+    }
+}
+
+/// Yerel düğme tek tıklama hedefi ve erişilebilirlik öğesi kalır.
+final class MenuBarDigestHost: NSHostingView<MenuBarDigestView> {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}

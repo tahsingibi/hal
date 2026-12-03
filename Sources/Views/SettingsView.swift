@@ -464,11 +464,11 @@ struct SettingsView: View {
                 if !visible.isEmpty {
                     SettingsRow(symbol: "menubar.rectangle",
                                 title: store.settings.menuBarStyle == .single
-                                    ? L("Menü çubuğu özetinde say", "Count in the menu bar digest")
+                                    ? L("Menü çubuğunda sırayla göster", "Rotate in the menu bar")
                                     : L("Menü çubuğunda göster", "Show in menu bar"),
                                 caption: store.settings.menuBarStyle == .single
-                                    ? L("En dolu kota bunlar arasından seçilir. Görünüm Ayarlar › Menü çubuğu’ndan değişir.",
-                                        "The fullest quota is picked from these. Change the style in Settings › Menu bar.")
+                                    ? L("Açık olanlar Hâl öğesinde logolarıyla sırayla döner. Görünüm Ayarlar › Menü çubuğu’ndan değişir.",
+                                        "The ones turned on rotate with their logos in the Hâl item. Change the style in Settings › Menu bar.")
                                     : nil)
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(visible, id: \.id) { item in
@@ -1059,8 +1059,8 @@ struct SettingsView: View {
         SettingsCard(
             title: L("Menü çubuğu", "Menu bar"),
             footer: store.settings.menuBarStyle == .single
-                ? L("Tek Hâl simgesi; yanında en dolu kota ve sıradaki vakit. Bir ajan çalışırken başta yeşil nokta belirir. Ayrıntılar panelde.",
-                    "One Hâl icon with the fullest quota and the next prayer time beside it. A green dot appears while an agent works. Details are in the panel.")
+                ? L("Tek öğe: kotalar logolarıyla sırayla döner, yanında Hâl logosu ve sıradaki vakit. Ajan durumu başta nokta olarak görünür. Ayrıntılar panelde.",
+                    "One item: quotas rotate with their logos, followed by the Hâl logo and the next prayer time. Agent status shows as a dot in front. Details are in the panel.")
                 : L("Her kota ve namaz vakti menü çubuğunda ayrı öğe olarak durur.",
                     "Each quota and the prayer time get their own menu bar item.")
         ) {
@@ -1070,17 +1070,17 @@ struct SettingsView: View {
             }
             if store.settings.menuBarStyle == .single {
                 Divider()
-                SettingsToggleRow(title: L("En dolu kota", "Fullest quota"),
-                                  detail: L("İlk bloklayacak olan; ör. “Claude 91%”.", "The one that blocks you first, e.g. “Claude 91%”."),
+                SettingsToggleRow(title: L("Kotalar", "Quotas"),
+                                  detail: L("Açık sağlayıcılar logosu ve yüzdesiyle sırayla döner.", "Enabled providers rotate with their logo and percentage."),
                                   symbol: "gauge.with.dots.needle.67percent",
                                   isOn: $store.settings.menuBarShowsQuota)
                 SettingsToggleRow(title: L("Sıradaki vakit", "Next prayer time"),
-                                  detail: L("ör. “Yatsı 19:33”.", "e.g. “Isha 19:33”."),
+                                  detail: L("Hâl logosunun yanında saati; ör. 19:33.", "Its time beside the Hâl logo, e.g. 19:33."),
                                   symbol: "moon.stars",
                                   isOn: $store.settings.menuBarShowsPrayer)
-                SettingsToggleRow(title: L("Çalışan ajan işareti", "Working agent dot"),
-                                  detail: L("Claude Code ya da Codex bir görev üzerinde çalışırken yeşil nokta.",
-                                            "A green dot while Claude Code or Codex works on a task."),
+                SettingsToggleRow(title: L("Ajan durumu", "Agent status"),
+                                  detail: L("Claude Code ya da Codex çalışırken yeşil, senden yanıt beklerken yanıp sönen turuncu nokta.",
+                                            "A green dot while Claude Code or Codex works, a pulsing orange one while it waits for you."),
                                   symbol: "circle.fill",
                                   isOn: $store.settings.menuBarShowsAgents)
             }
@@ -1152,6 +1152,16 @@ struct SettingsView: View {
                     }
                     .padding(.leading, settingsRowTextInset)
                 }
+            }
+
+            SettingsCard(title: L("Yapay zekâ", "AI")) {
+                SettingsToggleRow(
+                    title: L("Ajan seni beklediğinde haber ver", "Notify when an agent waits for you"),
+                    detail: L("Claude Code ya da Codex sana bir soru sorduğunda, planını onaylamanı ya da bir araç için izin vermeni beklediğinde.",
+                              "When Claude Code or Codex asks you a question, waits for plan approval or needs permission for a tool."),
+                    symbol: "questionmark.bubble",
+                    isOn: notifyBinding(\.notifyAgentAttention)
+                )
             }
 
             SettingsCard(title: L("Gün özeti", "Daily summary")) {

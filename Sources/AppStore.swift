@@ -821,7 +821,11 @@ final class AppStore: ObservableObject {
     var visibleQuotaIDs: [String] {
         guard settings.isModuleEnabled(.usage) else { return [] }
         var ids: [String] = []
-        if settings.claudeEnabled { ids.append("claude") }
+        if settings.claudeEnabled {
+            ids.append("claude")
+            // Ek Claude profilleri (`~/.claude-<ad>`) kendi hesaplarıdır.
+            ids.append(contentsOf: quotas.filter { $0.kind == .claude && $0.id != "claude" }.map(\.id))
+        }
         if settings.codexEnabled { ids.append("codex") }
         if settings.grokEnabled { ids.append("grok") }
         ids.append(contentsOf: settings.customProviders.filter(\.enabled).map(\.id.uuidString))
@@ -846,40 +850,60 @@ final class AppStore: ObservableObject {
         return ids
     }
 
-    /// Tek öğe modunda Hâl simgesinin yanındaki kısa özet: en dolu kota ve
-    /// sıradaki vakit. Bir ajan çalışıyorsa başta yeşil nokta durur.
+    /// Tek öğe modunda menü çubuğunun gösterdiği şey: sırayla dönen kota
+    /// okuması (sağlayıcı logosu ve yüzdesi), Hâl logosu ve sıradaki vakit,
+    /// başta da ajanların durumu.
     struct MenuBarDigest: Equatable {
-        var agentsWorking = 0
-        var parts: [String] = []
+        enum AgentState: Equatable { case idle, working, attention }
+        var agents = AgentState.idle
+        /// Dönen kota okuması; yoksa nil.
+        var quota: (id: String, icon: BrandIcon, text: String)?
+        /// Sıradaki vaktin saati ("19:20"); kapalıysa nil.
+        var prayer: String?
         var tooltip: [String] = []
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.agents == rhs.agents && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
+                && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text
+        }
+    }
+
+    /// Menü çubuğunda sırayla gösterilecek kotalar (veri gelmiş olanlar).
+    var menuBarRotation: [String] {
+        guard settings.menuBarShowsQuota else { return [] }
+        return visibleQuotaIDs.filter { id in quotas.contains { $0.id == id && $0.status != .loading } }
     }
 
     var menuBarDigest: MenuBarDigest {
         var digest = MenuBarDigest()
         if settings.menuBarShowsAgents, settings.isModuleEnabled(.usage) {
-            let working = agentActivity.sessions.filter { session in
-                session.isWorking(at: now)
-                    && ((session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled))
+            let mine = agentActivity.sessions.filter { session in
+                (session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled)
             }
-            digest.agentsWorking = working.count
-            if !working.isEmpty {
-                digest.tooltip.append(Lf("%1$d ajan oturumu çalışıyor", "%1$d agent sessions working", working.count))
+            let waiting = mine.filter { $0.attention != nil && $0.isWorking(at: now) }
+            let working = mine.filter { $0.isWorking(at: now) }
+            if !waiting.isEmpty {
+                digest.agents = .attention
+                digest.tooltip.append(Lf("%1$d oturum senden yanıt bekliyor", "%1$d sessions are waiting for you", waiting.count))
+            } else if !working.isEmpty {
+                digest.agents = .working
+                digest.tooltip.append(Lf("%1$d oturum çalışıyor", "%1$d sessions working", working.count))
             }
         }
-        if settings.menuBarShowsQuota, settings.isModuleEnabled(.usage) {
-            let visible = Set(visibleQuotaIDs)
-            let ready = quotas.filter { visible.contains($0.id) && $0.status == .ready && $0.headlinePercent != nil }
-            // En dolu kota: ilk bloklayacak olan o.
-            if let fullest = ready.max(by: { ($0.headlinePercent ?? 0) < ($1.headlinePercent ?? 0) }) {
-                digest.parts.append("\(fullest.name) \(fullest.menuBarTitle)")
+        if settings.isModuleEnabled(.usage), settings.menuBarShowsQuota {
+            let rotation = menuBarRotation
+            let current = quotas.first { $0.id == menuBarQuotaID && rotation.contains($0.id) }
+                ?? rotation.lazy.compactMap { id in self.quotas.first { $0.id == id } }.first
+            if let current {
+                digest.quota = (current.id, BrandIcon.from(id: current.kind == .claude ? "claude" : current.id), current.menuBarTitle)
             }
-            for group in quotas where visible.contains(group.id) {
-                digest.tooltip.append("\(group.name): \(group.menuBarTitle)")
+            for id in rotation {
+                if let group = quotas.first(where: { $0.id == id }) { digest.tooltip.append("\(group.name): \(group.menuBarTitle)") }
             }
         }
         if settings.menuBarShowsPrayer, settings.isModuleEnabled(.prayer), settings.hasLocation, let next = nextPrayer {
             let clock = TimeFormatters.clock(next.time)
-            digest.parts.append("\(next.localizedName) \(clock)")
+            digest.prayer = clock
             digest.tooltip.append("\(next.localizedName) \(clock)")
         }
         return digest
@@ -1490,16 +1514,45 @@ final class AppStore: ObservableObject {
               !activityRunning else { return }
         activityRunning = true
         defer { activityRunning = false }
-        agentActivity = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
+        let snapshot = await AgentActivity.shared.refresh(windowStarts: activityWindowStarts)
+        agentActivity = snapshot
+        await notifyAgentAttention(snapshot)
+    }
+
+    /// Bir ajan soru sorduğunda ya da onay beklediğinde bir kez bildirir.
+    private func notifyAgentAttention(_ snapshot: AgentActivitySnapshot) async {
+        guard settings.notifyAgentAttention else { return }
+        let now = Date()
+        for session in snapshot.sessions {
+            guard let attention = session.attention, let since = session.attentionSince,
+                  now.timeIntervalSince(since) < 15 * 60,
+                  (session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled)
+            else { continue }
+            let agent = session.provider == .claude ? "Claude" : "Codex"
+            let title: String
+            switch attention {
+            case .question: title = Lf("%1$@ sana bir soru soruyor", "%1$@ is asking you a question", agent)
+            case .plan: title = Lf("%1$@ planını onaylamanı bekliyor", "%1$@ is waiting for plan approval", agent)
+            case .permission: title = Lf("%1$@ izin bekliyor", "%1$@ is waiting for permission", agent)
+            }
+            let body = [session.project, session.title].filter { !$0.isEmpty }.joined(separator: " · ")
+            await NotificationService.shared.post(Alert(
+                id: "agent.\(session.id).\(Int(since.timeIntervalSince1970))",
+                title: title,
+                body: body.isEmpty ? agent : body,
+                fireAt: nil,
+                target: DetailTarget(module: .usage).id
+            ))
+        }
     }
 
     /// Sağlayıcının 5 saatlik oturum penceresinin başladığı an; kotadan bilinir.
-    private var activityWindowStarts: [ProviderKind: Date] {
-        var starts: [ProviderKind: Date] = [:]
+    private var activityWindowStarts: [String: Date] {
+        var starts: [String: Date] = [:]
         for group in quotas where group.kind == .claude || group.kind == .codex {
             guard let window = group.windows.first(where: { $0.windowMinutes == 300 }),
                   let resets = window.resetsAt else { continue }
-            starts[group.kind] = resets.addingTimeInterval(-300 * 60)
+            starts[group.id] = resets.addingTimeInterval(-300 * 60)
         }
         return starts
     }

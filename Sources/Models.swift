@@ -200,6 +200,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     var menuBarShowsQuota: Bool = true
     var menuBarShowsPrayer: Bool = true
     var menuBarShowsAgents: Bool = true
+    /// Bir ajan soru sorduğunda ya da onay beklediğinde bildirim.
+    var notifyAgentAttention: Bool = true
     var menuBarClickOpens: MenuBarClickTarget = .today
     var notifyPrayer: Bool = false
     /// Vakitten kaç dakika önce bildirilsin; 0 ise vaktin tam saatinde.
@@ -303,7 +305,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         case wakeIndefinite, wakeTimerEnabled, wakeTimerMinutes, wakeUntil
         case wakeWhileApps, wakeWhilePowerOrDisplay, wakeWhileLidClosed
         case menuBarVisible, menuBarHidden, mirrorToOtherDisplays, menuBarCollapsed, menuBarClickOpens
-        case menuBarStyle, menuBarShowsQuota, menuBarShowsPrayer, menuBarShowsAgents
+        case menuBarStyle, menuBarShowsQuota, menuBarShowsPrayer, menuBarShowsAgents, notifyAgentAttention
         case notifyPrayer, notifyPrayerMinutes
         case notifyQuotaReset, notifyQuotaThreshold, notifyQuotaThresholdPercent
         case disabledModules, displayName, cleaningTitle, cleaningHint, cleaningKeepScreenVisible
@@ -359,6 +361,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         menuBarShowsQuota = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsQuota) ?? true
         menuBarShowsPrayer = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsPrayer) ?? true
         menuBarShowsAgents = try c.decodeIfPresent(Bool.self, forKey: .menuBarShowsAgents) ?? true
+        notifyAgentAttention = try c.decodeIfPresent(Bool.self, forKey: .notifyAgentAttention) ?? true
         menuBarClickOpens = try c.decodeIfPresent(MenuBarClickTarget.self, forKey: .menuBarClickOpens) ?? .today
         notifyPrayer = try c.decodeIfPresent(Bool.self, forKey: .notifyPrayer) ?? false
         notifyPrayerMinutes = try c.decodeIfPresent(Int.self, forKey: .notifyPrayerMinutes) ?? 10
@@ -438,6 +441,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         try c.encode(menuBarShowsQuota, forKey: .menuBarShowsQuota)
         try c.encode(menuBarShowsPrayer, forKey: .menuBarShowsPrayer)
         try c.encode(menuBarShowsAgents, forKey: .menuBarShowsAgents)
+        try c.encode(notifyAgentAttention, forKey: .notifyAgentAttention)
         try c.encode(menuBarClickOpens, forKey: .menuBarClickOpens)
         try c.encode(notifyPrayer, forKey: .notifyPrayer)
         try c.encode(notifyPrayerMinutes, forKey: .notifyPrayerMinutes)
