@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/icon-512.png" width="128" height="128" alt="Hâl icon">
+  <img src="Resources/icon-512.png" width="128" height="128" alt="Hâl icon">
 </p>
 
 <h1 align="center">Hâl</h1>
@@ -116,7 +116,6 @@ python3 scripts/localize.py --check # translation coverage and format arguments
 | `Resources` | icons, `tr.lproj` and `en.lproj` strings |
 | `Tests` | settings, power reading and localization tests |
 | `scripts` | localization, icon, verification and release scripts |
-| `site` | the [hal.sungur.dev](https://hal.sungur.dev) page and interactive demo |
 
 `build.sh` signs with the first Apple Development or Developer ID certificate in the keychain (override with
 `HAL_SIGN_IDENTITY`); without one it signs ad-hoc. The display name is **Hâl**; file name and bundle ID use

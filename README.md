@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/icon-512.png" width="128" height="128" alt="Hâl ikonu">
+  <img src="Resources/icon-512.png" width="128" height="128" alt="Hâl ikonu">
 </p>
 
 <h1 align="center">Hâl</h1>
@@ -115,7 +115,6 @@ python3 scripts/localize.py --check # çeviri kapsamı ve biçim argümanları
 | `Resources` | ikonlar, `tr.lproj` ve `en.lproj` metinleri |
 | `Tests` | ayar, güç okuması ve yerelleştirme testleri |
 | `scripts` | yerelleştirme, ikon, doğrulama ve yayın betikleri |
-| `site` | [hal.sungur.dev](https://hal.sungur.dev) sayfası ve etkileşimli demo |
 
 `build.sh` anahtar zincirindeki ilk Apple Development veya Developer ID sertifikasıyla imzalar
 (`HAL_SIGN_IDENTITY` ile değişir); sertifika yoksa ad-hoc imzalar. Görünen ad **Hâl**, dosya adı ve bundle
