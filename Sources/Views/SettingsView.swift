@@ -1397,11 +1397,23 @@ struct SettingsView: View {
     private var aboutTab: some View {
         VStack(alignment: .leading, spacing: 20) {
             SettingsCard { identityBlock }
+            SupportCard()
             SettingsCard(title: L("Geliştirici", "Developer")) {
                 SettingsRow(symbol: "person.crop.circle", title: "Tahsin Sungur") {
                     HStack(spacing: 14) {
-                        Link("sungur.dev", destination: URL(string: "https://sungur.dev")!)
-                        Link("@tahsingibi", destination: URL(string: "https://x.com/tahsingibi")!)
+                        Link("sungur.dev", destination: HalLinks.author)
+                        Link("@tahsingibi", destination: HalLinks.x)
+                    }
+                }
+                Divider()
+                SettingsRow(symbol: "globe", title: L("Web sitesi", "Website")) {
+                    Link("hal.sungur.dev", destination: HalLinks.site)
+                }
+                Divider()
+                SettingsRow(symbol: "chevron.left.forwardslash.chevron.right", title: L("Kaynak kodu", "Source code")) {
+                    HStack(spacing: 14) {
+                        Link("GitHub", destination: HalLinks.source)
+                        Link(L("Sürümler", "Releases"), destination: HalLinks.releases)
                     }
                 }
             }

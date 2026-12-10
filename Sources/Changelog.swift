@@ -26,6 +26,22 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.3.1",
+            date: "2026-12-10",
+            notesTR: [
+                "Menü çubuğu öğesi sabit genişlikte: yüzde ya da ajan durumu değişince öğe kaymaz, tıklanan alan yerinde kalır",
+                "Yeni sıra: sıradaki vakit, ajan noktası, kota; yazılar ikonlarına yaslı",
+                "Ajan boştayken nokta ince bir halka olarak durur; çalışınca yeşil, seni beklerken turuncu",
+                "Ayarlar › Hakkında: web sitesi, kaynak kod ve sürümler bağlantıları, destek kartı"
+            ],
+            notesEN: [
+                "Fixed-width menu bar item: it no longer shifts when the percentage or agent status changes, so the click target stays put",
+                "New order: next prayer time, agent dot, quota; labels sit right next to their icons",
+                "When the agent is idle the dot stays as a thin ring; green while working, orange while waiting for you",
+                "Settings › About: website, source code and releases links, plus a support card"
+            ]
+        ),
+        Release(
             version: "1.3.0",
             date: "2026-12-03",
             notesTR: [

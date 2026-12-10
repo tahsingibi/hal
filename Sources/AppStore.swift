@@ -859,6 +859,8 @@ final class AppStore: ObservableObject {
     struct MenuBarDigest: Equatable {
         enum AgentState: Equatable { case idle, working, attention }
         var agents = AgentState.idle
+        /// Ajan noktası ayarda açıksa yuvası durumdan bağımsız hep ayrılır.
+        var showsAgents = false
         /// Ajan senden bir şey bekliyorsa ne beklediği.
         var attention: AgentAttention?
         /// Dönen kota okuması; yoksa nil.
@@ -868,7 +870,7 @@ final class AppStore: ObservableObject {
         var tooltip: [String] = []
 
         static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.agents == rhs.agents && lhs.attention == rhs.attention && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
+            lhs.agents == rhs.agents && lhs.showsAgents == rhs.showsAgents && lhs.attention == rhs.attention && lhs.prayer == rhs.prayer && lhs.tooltip == rhs.tooltip
                 && lhs.quota?.id == rhs.quota?.id && lhs.quota?.text == rhs.quota?.text && lhs.quota?.percent == rhs.quota?.percent
         }
     }
@@ -882,6 +884,7 @@ final class AppStore: ObservableObject {
     var menuBarDigest: MenuBarDigest {
         var digest = MenuBarDigest()
         if settings.menuBarShowsAgents, settings.isModuleEnabled(.usage) {
+            digest.showsAgents = true
             let mine = agentActivity.sessions.filter { session in
                 (session.provider == .claude && settings.claudeEnabled) || (session.provider == .codex && settings.codexEnabled)
             }

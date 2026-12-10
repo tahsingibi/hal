@@ -61,6 +61,18 @@ struct WelcomeView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
+
+            // Destek ve bağlantılar ikincil kalır: ana eylem "Başla".
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
+                    Text(L("Hâl ücretsiz. Beğendiysen:", "Hâl is free. If you like it:"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                    CoffeeButton(compact: true)
+                }
+                HalLinkRow().foregroundStyle(.secondary)
+            }
+            .padding(.top, 2)
         }
         .padding(28)
         .frame(width: 460)

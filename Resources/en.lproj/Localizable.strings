@@ -149,6 +149,7 @@
 "Board" = "Board";
 "Board rows are listed here as they appear." = "Board rows are listed here as they appear.";
 "Bottom" = "Bottom";
+"Buy me a coffee" = "Buy me a coffee";
 "Calculation" = "Calculation";
 "Calculation method" = "Calculation method";
 "Calendar" = "Calendar";
@@ -369,6 +370,8 @@
 "Hâl Settings" = "Hâl Settings";
 "Hâl asks for permissions only when a feature needs them. Your data stays on your Mac." = "Hâl asks for permissions only when a feature needs them. Your data stays on your Mac.";
 "Hâl handles recorded ⌘Tab and ⌘` combinations. Disabling it restores macOS behavior." = "Hâl handles recorded ⌘Tab and ⌘` combinations. Disabling it restores macOS behavior.";
+"Hâl is free and open source." = "Hâl is free and open source.";
+"Hâl is free. If you like it:" = "Hâl is free. If you like it:";
 "Hâl is ready in the menu bar when your Mac starts." = "Hâl is ready in the menu bar when your Mac starts.";
 "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again." = "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again.";
 "Hâl · Download video" = "Hâl · Download video";
@@ -376,6 +379,7 @@
 "Hâl · Sound" = "Hâl · Sound";
 "Hâl · Updates" = "Hâl · Updates";
 "Hâl · Window switcher" = "Hâl · Window switcher";
+"I built it for my own day. If it helps you too, you can support it with a coffee; that's what keeps it going." = "I built it for my own day. If it helps you too, you can support it with a coffee; that's what keeps it going.";
 "Icons and titles. Does not capture the screen." = "Icons and titles. Does not capture the screen.";
 "Idle" = "Idle";
 "If a browser opens, sign in. When done, close this window and press Refresh in Hâl." = "If a browser opens, sign in. When done, close this window and press Refresh in Hâl.";
@@ -559,6 +563,7 @@
 "Open on icon click" = "Open on icon click";
 "Open ports" = "Open ports";
 "Open ports…" = "Open ports…";
+"Opens the Buy Me a Coffee page in your browser" = "Opens the Buy Me a Coffee page in your browser";
 "Optional" = "Optional";
 "Options" = "Options";
 "Order and visibility apply to the tabs of the menu bar panel." = "Order and visibility apply to the tabs of the menu bar panel.";
@@ -631,6 +636,7 @@
 "Refresh list" = "Refresh list";
 "Refresh quotas" = "Refresh quotas";
 "Refresh times" = "Refresh times";
+"Releases" = "Releases";
 "Remind at dose time" = "Remind at dose time";
 "Remind before renewal" = "Remind before renewal";
 "Remove" = "Remove";
@@ -709,6 +715,7 @@
 "Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened." = "Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened.";
 "Sound…" = "Sound…";
 "Source" = "Source";
+"Source code" = "Source code";
 "Start with a preset" = "Start with a preset";
 "Start | Başlangıç" = "Start";
 "Start | Başlat" = "Start";

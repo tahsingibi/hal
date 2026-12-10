@@ -55,15 +55,22 @@ struct MenuBarDigestView: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            AgentStatusDot(state: digest.agents, attention: digest.attention)
+            // Vakit her zaman SS:dd biçiminde, genişliği sabit; değişken kota ona yaslanır.
+            segment(icon: BrandIcon.app.templateImage(size: 15), text: digest.prayer)
+            if digest.showsAgents {
+                // Ajan noktası, ait olduğu kotanın hemen önünde. Her durumda aynı yuvayı
+                // kaplar; ajan başlayıp bitince öğe kaymaz.
+                AgentStatusDot(state: digest.agents, attention: digest.attention)
+                    .frame(width: 12, height: 12)
+            }
             if let quota = digest.quota {
-                segment(icon: quota.icon.templateImage(size: 15), text: quota.text, tint: Self.tint(quota.percent))
+                segment(icon: quota.icon.templateImage(size: 15), text: quota.text, tint: Self.tint(quota.percent),
+                        reserve: Self.quotaReserve)
                     .id(quota.id)
                     .transition(reduceMotion ? .opacity : .asymmetric(
                         insertion: .move(edge: .bottom).combined(with: .opacity),
                         removal: .move(edge: .top).combined(with: .opacity)))
             }
-            segment(icon: BrandIcon.app.templateImage(size: 15), text: digest.prayer)
         }
         .padding(.horizontal, 4)
         .frame(height: 22)
@@ -81,22 +88,41 @@ struct MenuBarDigestView: View {
         return nil
     }
 
-    private func segment(icon: NSImage, text: String?, tint: Color? = nil) -> some View {
+    /// Değişen değerler sabit genişlikte bir yuvaya yazılır: yüzde 9'dan 100'e
+    /// çıksa, sağlayıcı değişse ya da metin kalınlaşsa da öğenin genişliği, yani
+    /// tıklama alanı ve soldaki menü çubuğu öğelerinin yeri oynamaz. Yuva en geniş
+    /// olası metinle (kalın "100%") ölçülür; metin ikona yaslanır, artan boşluk
+    /// öğenin sağ ucunda kalır. Kota bu yüzden en sonda durur.
+    private func segment(icon: NSImage, text: String?, tint: Color? = nil, reserve: String? = nil) -> some View {
         HStack(spacing: 4) {
             Image(nsImage: icon).renderingMode(.template).resizable().frame(width: 15, height: 15)
             if let text {
-                Text(text)
+                let label = Text(text)
                     .font(.system(size: 13, weight: tint == nil ? .regular : .semibold))
                     .monospacedDigit()
                     .foregroundStyle(tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.primary))
                     .lineLimit(1)
                     .fixedSize()
+                if let reserve {
+                    Text(reserve)
+                        .font(.system(size: 13, weight: .semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                        .hidden()
+                        .overlay(alignment: .leading) { label }
+                } else {
+                    label
+                }
             }
         }
     }
+
+    /// Kota yuvasının ölçüldüğü en geniş metin.
+    static let quotaReserve = "100%"
 }
 
-/// Ajan durumu: çalışırken yeşil nokta; senden yanıt beklerken (soru, plan
+/// Ajan durumu: boştayken soluk halka; çalışırken yeşil nokta; senden yanıt beklerken (soru, plan
 /// onayı, izin) içinde soru işareti olan, yavaşça nabız atan turuncu nokta.
 private struct AgentStatusDot: View {
     let state: AppStore.MenuBarDigest.AgentState
@@ -107,7 +133,8 @@ private struct AgentStatusDot: View {
     var body: some View {
         switch state {
         case .idle:
-            EmptyView()
+            // Kapalı bir durum ışığı: yer tutar ama dikkat çekmez.
+            Circle().strokeBorder(Color.primary.opacity(0.35), lineWidth: 1).frame(width: 6, height: 6)
         case .working:
             Circle().fill(Color.green).frame(width: 7, height: 7)
         case .attention:

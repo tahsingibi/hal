@@ -149,6 +149,7 @@
 "Board" = "Pano";
 "Board rows are listed here as they appear." = "Pano satırları göründükçe burada listelenir.";
 "Bottom" = "Alt";
+"Buy me a coffee" = "Bana bir kahve ısmarla";
 "Calculation" = "Hesaplama";
 "Calculation method" = "Hesap yöntemi";
 "Calendar" = "Takvim";
@@ -369,6 +370,8 @@
 "Hâl Settings" = "Hâl Ayarları";
 "Hâl asks for permissions only when a feature needs them. Your data stays on your Mac." = "Hâl izinleri yalnızca bir özellik onlara ihtiyaç duyduğunda ister. Verilerin Mac’inde kalır.";
 "Hâl handles recorded ⌘Tab and ⌘` combinations. Disabling it restores macOS behavior." = "Kaydettiğin ⌘Tab ve ⌘` birleşimlerini Hâl yönetir. Özellik kapanınca macOS davranışı geri gelir.";
+"Hâl is free and open source." = "Hâl ücretsiz ve açık kaynak.";
+"Hâl is free. If you like it:" = "Hâl ücretsiz. Beğendiysen:";
 "Hâl is ready in the menu bar when your Mac starts." = "Mac açıldığında Hâl menü çubuğunda hazır olur.";
 "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again." = "Klavyeyi güvenle kilitlemek için Hâl’in Erişilebilirlik iznine ihtiyacı var. İzin verip tekrar dene.";
 "Hâl · Download video" = "Hâl · Video indir";
@@ -376,6 +379,7 @@
 "Hâl · Sound" = "Hâl · Ses";
 "Hâl · Updates" = "Hâl · Güncellemeler";
 "Hâl · Window switcher" = "Hâl · Pencere değiştirici";
+"I built it for my own day. If it helps you too, you can support it with a coffee; that's what keeps it going." = "Kendi günüm için yaptım. İşine yarıyorsa bir kahveyle destek olabilirsin; geliştirmeye devam etmemin yakıtı bu.";
 "Icons and titles. Does not capture the screen." = "Simgeler ve başlıklar. Ekran yakalama kullanmaz.";
 "Idle" = "Bekliyor";
 "If a browser opens, sign in. When done, close this window and press Refresh in Hâl." = "Tarayıcı açılırsa login ol. Bitince bu pencereyi kapat, Hâl’de Yenile’ye bas.";
@@ -559,6 +563,7 @@
 "Open on icon click" = "İkona tıklayınca aç";
 "Open ports" = "Açık portlar";
 "Open ports…" = "Açık portlar…";
+"Opens the Buy Me a Coffee page in your browser" = "Tarayıcıda Buy Me a Coffee sayfasını açar";
 "Optional" = "İsteğe bağlı";
 "Options" = "Seçenekler";
 "Order and visibility apply to the tabs of the menu bar panel." = "Sıra ve görünürlük menü çubuğu panelindeki sekmelere uygulanır.";
@@ -631,6 +636,7 @@
 "Refresh list" = "Listeyi yenile";
 "Refresh quotas" = "Kotaları yenile";
 "Refresh times" = "Vakitleri yenile";
+"Releases" = "Sürümler";
 "Remind at dose time" = "Doz saatinde hatırlat";
 "Remind before renewal" = "Yenilemeden önce hatırlat";
 "Remove" = "Kaldır";
@@ -709,6 +715,7 @@
 "Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened." = "Ses, uyanık tutma, indirici, portlar, Homebrew ve güncellemeler Araçlar ve Çalışma bölümlerinde. Yalnızca açtığında yüklenirler.";
 "Sound…" = "Ses…";
 "Source" = "Kaynak";
+"Source code" = "Kaynak kodu";
 "Start with a preset" = "Hazır bir grupla başla";
 "Start | Başlangıç" = "Başlangıç";
 "Start | Başlat" = "Başlat";
