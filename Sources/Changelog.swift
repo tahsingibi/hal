@@ -26,6 +26,12 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.3.2",
+            date: "2026-12-14",
+            notesTR: ["Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler."],
+            notesEN: ["The window switcher checks that its keyboard listener is active before taking over macOS shortcuts."]
+        ),
+        Release(
             version: "1.3.1",
             date: "2026-12-10",
             notesTR: [

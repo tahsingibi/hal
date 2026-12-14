@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tahsingibi/hal/releases/latest"><b>İndir (DMG)</b></a>
+  <a href="https://github.com/tahsingibi/hal/releases/latest/download/Hal.dmg"><b>İndir (DMG)</b></a>
   &nbsp;·&nbsp; <a href="https://hal.sungur.dev">Web sitesi</a>
   &nbsp;·&nbsp; <b>Türkçe</b> · <a href="README_EN.md">English</a>
 </p>
@@ -103,7 +103,7 @@ gün özeti · ilaç dozu · abonelik yenilemesi.
 ## Geliştirme
 ```bash
 ./build.sh                          # Hal.app'i bu klasöre derle (Applications'a kopyalamaz)
-./build.sh --dmg                    # ayrıca dist/Hal-<sürüm>.dmg ve SHA-256
+./build.sh --dmg                    # ayrıca dist/Hal.dmg ve SHA-256
 python3 scripts/localize.py --check # çeviri kapsamı ve biçim argümanları
 ./scripts/verify-settings.sh        # ayar, kısayol, güç ve yerelleştirme testleri
 ```
@@ -135,6 +135,7 @@ DMG'sini indirir.
 
 Tamamı uygulamadaki Ayarlar › Yenilikler sayfasında ve [Releases](https://github.com/tahsingibi/hal/releases)'ta.
 
+- **1.3.2:** Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler.
 - **1.3.1:** Menü çubuğu öğesi sabit genişlikte; sıra vakit · ajan noktası · kota. Hakkında'da destek kartı ve bağlantılar.
 - **1.3.0:** Tek menü çubuğu öğesi, ajan durumu, oturumlar sağlayıcısının altında, Bugün özeti.
 - **1.2.0:** Kotalar doğrudan CLI'lerden, Codex sıfırlama hakları, yeni temizlik modu, yeniden düzenlenen Ayarlar.

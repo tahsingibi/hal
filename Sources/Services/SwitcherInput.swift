@@ -19,14 +19,15 @@ final class SwitcherInput {
     private var recording: ((UInt16, UInt64) -> Void)?
     private var panelFrame = CGRect.zero
     private var tap: CFMachPort?
+    private var companionTap: CFMachPort?
     private var loop: CFRunLoop?
     private var thread: Thread?
     private var stopRequested = false
     private var swallowedKeyUps = Set<UInt16>()
     private var live = false
     var isLive: Bool {
-        lock.lock(); let port = tap; let running = live; lock.unlock()
-        return running && port.map { CGEvent.tapIsEnabled(tap: $0) } == true
+        lock.lock(); let ports = [tap, companionTap].compactMap { $0 }; let running = live && !stopRequested; lock.unlock()
+        return running && ports.count == 2 && ports.allSatisfy { CGEvent.tapIsEnabled(tap: $0) }
     }
 
     func configure(_ preferences: SwitcherPreferences) {
@@ -64,28 +65,43 @@ final class SwitcherInput {
         if let loop { CFRunLoopStop(loop) }
     }
     private func run() {
-        let mask = [CGEventType.keyDown, .keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
+        // WindowServer can drop disallowed event types from a mixed mask.
+        // A keyDown-only tap cannot succeed based on mouse events alone.
+        let keyMask = CGEventMask(1) << CGEventType.keyDown.rawValue
+        let otherMask = [CGEventType.keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
             .reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
-        let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
-                                   callback: { _, type, event, context in
-            guard let context else { return Unmanaged.passUnretained(event) }
-            return Unmanaged<SwitcherInput>.fromOpaque(context).takeUnretainedValue().route(type, event)
-        }, userInfo: Unmanaged.passUnretained(self).toOpaque())
-        guard let tap else {
+        func makeTap(_ mask: CGEventMask) -> CFMachPort? {
+            CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
+                              callback: { _, type, event, context in
+                guard let context else { return Unmanaged.passUnretained(event) }
+                return Unmanaged<SwitcherInput>.fromOpaque(context).takeUnretainedValue().route(type, event)
+            }, userInfo: Unmanaged.passUnretained(self).toOpaque())
+        }
+        let keyPort = makeTap(keyMask)
+        guard let keyPort, let otherPort = makeTap(otherMask) else {
+            if let keyPort { CFMachPortInvalidate(keyPort) }
             lock.lock(); thread = nil; live = false; lock.unlock()
             DispatchQueue.main.async { [weak self] in self?.onAvailability?(false) }
             return
         }
+        let ports = [keyPort, otherPort]
         let loop = CFRunLoopGetCurrent()!
-        let source = CFMachPortCreateRunLoopSource(nil, tap, 0)!
-        lock.lock(); self.tap = tap; self.loop = loop; live = true; let stop = stopRequested; lock.unlock()
-        CFRunLoopAddSource(loop, source, .commonModes)
-        CGEvent.tapEnable(tap: tap, enable: !stop)
-        DispatchQueue.main.async { [weak self] in self?.onAvailability?(!stop) }
+        let sources = ports.map { CFMachPortCreateRunLoopSource(nil, $0, 0)! }
+        for source in sources { CFRunLoopAddSource(loop, source, .commonModes) }
+        lock.lock()
+        tap = keyPort; companionTap = otherPort; self.loop = loop
+        let stop = stopRequested
+        for port in ports { CGEvent.tapEnable(tap: port, enable: !stop) }
+        live = !stop
+        lock.unlock()
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.onAvailability?(self.isLive)
+        }
         if !stop { CFRunLoopRun() }
-        CGEvent.tapEnable(tap: tap, enable: false)
-        CFRunLoopRemoveSource(loop, source, .commonModes); CFMachPortInvalidate(tap)
-        lock.lock(); self.tap = nil; self.loop = nil; thread = nil; live = false
+        for source in sources { CFRunLoopRemoveSource(loop, source, .commonModes) }
+        for port in ports { CFMachPortInvalidate(port) }
+        lock.lock(); tap = nil; companionTap = nil; self.loop = nil; thread = nil; live = false
         let restart = !stopRequested && (settings.enabled || recording != nil)
         lock.unlock()
         DispatchQueue.main.async { [weak self] in self?.onAvailability?(false) }
@@ -93,8 +109,8 @@ final class SwitcherInput {
     }
     private func route(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            lock.lock(); let tap = stopRequested ? nil : self.tap; active = false; lock.unlock()
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            lock.lock(); let ports = stopRequested ? [] : [tap, companionTap].compactMap { $0 }; active = false; lock.unlock()
+            for port in ports { CGEvent.tapEnable(tap: port, enable: true) }
             emit(.cancel)
             return Unmanaged.passUnretained(event)
         }

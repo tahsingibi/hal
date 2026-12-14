@@ -162,7 +162,7 @@ echo "Built $APP"
 if [[ "${1:-}" == "--dmg" ]]; then
   VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"
   STAGE="$ROOT/dist/dmg"
-  DMG="$ROOT/dist/Hal-${VERSION}.dmg"
+  DMG="$ROOT/dist/Hal.dmg"
   rm -rf "$STAGE" "$DMG" "$DMG.sha256"
   mkdir -p "$STAGE"
   ditto "$APP" "$STAGE/Hal.app"

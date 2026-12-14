@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tahsingibi/hal/releases/latest"><b>Download (DMG)</b></a>
+  <a href="https://github.com/tahsingibi/hal/releases/latest/download/Hal.dmg"><b>Download (DMG)</b></a>
   &nbsp;·&nbsp; <a href="https://hal.sungur.dev/?lang=en">Website</a>
   &nbsp;·&nbsp; <a href="README.md">Türkçe</a> · <b>English</b>
 </p>
@@ -104,7 +104,7 @@ med doses · subscription renewals.
 ## Development
 ```bash
 ./build.sh                          # build Hal.app into this folder (doesn't copy to Applications)
-./build.sh --dmg                    # also dist/Hal-<version>.dmg and its SHA-256
+./build.sh --dmg                    # also dist/Hal.dmg and its SHA-256
 python3 scripts/localize.py --check # translation coverage and format arguments
 ./scripts/verify-settings.sh        # settings, shortcut, power and localization tests
 ```
@@ -135,6 +135,7 @@ Attach the DMG, SHA-256 and zip to a `vX.Y.Z` release. The app reads updates fro
 
 The full list is in Settings › What's New and on [Releases](https://github.com/tahsingibi/hal/releases).
 
+- **1.3.2:** The window switcher checks keyboard listener availability before taking over macOS shortcuts.
 - **1.3.1:** Fixed-width menu bar item; order is prayer time · agent dot · quota. Support card and links in About.
 - **1.3.0:** One menu bar item, agent status, sessions under their provider, Today summary.
 - **1.2.0:** Quotas straight from the CLIs, Codex reset credits, new cleaning mode, reorganized Settings.
