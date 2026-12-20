@@ -26,6 +26,20 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.4.0",
+            date: "2026-12-20",
+            notesTR: [
+                "Araçlar › Markdown’da .md dosyalarını oku. ⌘E ile düzenlemeye geç, ⌘S ile kaydet.",
+                "Ayarlar › Markdown’dan Hâl’i tüm .md dosyaları için varsayılan uygulama yapabilirsin.",
+                "Ayarlar açıkken Hâl ⌘Tab’da ve Dock’ta görünür. Pencereyi kapatınca menü çubuğunda çalışmaya devam eder."
+            ],
+            notesEN: [
+                "Read .md files in Tools › Markdown. Press ⌘E to edit and ⌘S to save.",
+                "Set Hâl as the default app for all .md files in Settings › Markdown.",
+                "Hâl appears in ⌘Tab and the Dock while Settings is open. Close the window to return to menu bar mode."
+            ]
+        ),
+        Release(
             version: "1.3.2",
             date: "2026-12-14",
             notesTR: ["Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler."],

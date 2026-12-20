@@ -20,7 +20,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     private let store: AppStore
     private var extras: [Extra] = []
     private var popover = NSPopover()
-    private var settingsWindow: NSWindow?
+    private var settingsWindow: HalSettingsWindow?
     private var welcomeWindow: NSWindow?
     private var downloaderWindow: NSWindow?
     private var portsWindow: NSWindow?
@@ -54,6 +54,11 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         updatesWindow?.title = L("Hâl · Güncellemeler", "Hâl · Updates")
     }
 
+    func showSettings() {
+        if let settingsWindow { settingsWindow.presentSettings() }
+        else { openSettings() }
+    }
+
     func openSettings(tab: SettingsTab = .features) {
         if let settingsWindow {
             // Farklı bir sekme istendiyse içeriği yenile; aynıysa var olanı öne al.
@@ -63,22 +68,20 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
                 )
                 settingsTab = tab
             }
-            settingsWindow.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            settingsWindow.presentSettings()
             return
         }
         settingsTab = tab
         let controller = NSHostingController(rootView: SettingsView(initialTab: tab).environmentObject(store))
-        let window = NSWindow(contentViewController: controller)
+        let window = HalSettingsWindow(contentViewController: controller)
         window.title = L("Hâl Ayarları", "Hâl Settings")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 1020, height: 760))
         window.minSize = NSSize(width: 860, height: 620)
         window.center()
         window.isReleasedWhenClosed = false
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
         settingsWindow = window
+        window.presentSettings()
     }
 
     /// First launch only. Someone updating from an earlier version already
@@ -274,6 +277,17 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in self?.openSettings() }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: .halOpenMarkdown,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.popover.performClose(nil)
+                MarkdownWindows.shared.openNew()
+            }
         }
 
         NotificationCenter.default.addObserver(
@@ -555,6 +569,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         menu.addItem(.separator())
         let tools = NSMenuItem(title: L("Araçlar", "Tools"), action: nil, keyEquivalent: "")
         let toolsMenu = NSMenu()
+        toolsMenu.addItem(withTitle: L("Markdown…", "Markdown…"), action: #selector(markdownClicked), keyEquivalent: "")
         toolsMenu.addItem(withTitle: L("Video indir…", "Download video…"), action: #selector(downloaderClicked), keyEquivalent: "")
         toolsMenu.addItem(withTitle: L("Açık portlar…", "Open ports…"), action: #selector(portsClicked), keyEquivalent: "")
         toolsMenu.addItem(withTitle: "Homebrew…", action: #selector(homebrewClicked), keyEquivalent: "")
@@ -582,6 +597,10 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     @objc private func refreshClicked() { Task { await store.refresh() } }
     @objc private func settingsClicked() { openSettings() }
+    @objc private func markdownClicked() {
+        popover.performClose(nil)
+        MarkdownWindows.shared.openNew()
+    }
     @objc private func downloaderClicked() { openDownloader() }
     @objc private func portsClicked() { openPorts() }
     @objc private func homebrewClicked() { openHomebrew() }
@@ -759,5 +778,24 @@ enum MenuBarRenderer {
         canvas.unlockFocus()
         canvas.isTemplate = true
         return canvas
+    }
+}
+
+// Hâl participates in the system app switcher while Settings is open.
+// Miniaturizing or switching apps does not close the window.
+@MainActor
+final class HalSettingsWindow: NSWindow {
+    func presentSettings() {
+        if NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+        }
+        if isMiniaturized { deminiaturize(nil) }
+        makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    override func close() {
+        super.close()
+        NSApp.setActivationPolicy(.accessory)
     }
 }

@@ -4,7 +4,50 @@ import AppKit
 /// Run using scripts/verify-settings.sh; never opens AppStore or touches user preferences.
 @main
 struct SettingsLocalizationTests {
+    @MainActor private static func verifyMarkdown() throws {
+        for level in 1...6 {
+            let source = String(repeating: "#", count: level) + " Başlık"
+            precondition(MarkdownParser.parse(source) == [.heading(level: level, inlines: [.text("Başlık")])])
+        }
+        precondition(MarkdownParser.parse("Başlık\r\n---") == [.heading(level: 2, inlines: [.text("Başlık")])])
+        precondition(MarkdownParser.parse("~~~swift\n[x]: abc\n~~~") == [.code(language: "swift", text: "[x]: abc")])
+        precondition(MarkdownParser.parse("> **A**") == [.quote([.paragraph([.strong([.text("A")])])])])
+        precondition(MarkdownParser.parse("~~x~~") == [.paragraph([.strike([.text("x")])])])
+        precondition(MarkdownParser.parse("[A][ref]\n\n[ref]: b.md") == [.paragraph([.link(label: [.text("A")], destination: "b.md")])])
+        guard case .table(let table) = MarkdownParser.parse("A|B|C\n:---|:---:|---:\na||c").first,
+              table.alignments == [.left, .center, .right],
+              table.rows == [[[.text("a")], [], [.text("c")]]],
+              case .list(_, _, let tasks) = MarkdownParser.parse("- [x] done\n- [ ] todo\n  - nested").first,
+              tasks.map(\.checked) == [true, false], tasks.last?.blocks.count == 2
+        else { preconditionFailure("Markdown table or tasks") }
+
+        let headings = MarkdownParser.parse("## Başlık 1\n## Başlık 1")
+        precondition(MarkdownParser.headingIndex("başlık-1-1", in: headings) == 1)
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        let url = temp.appendingPathComponent("agent.MD")
+        let other = temp.appendingPathComponent("claude.md")
+        precondition(MarkdownParser.isMarkdownFile(url) && MarkdownParser.isMarkdownFile(other))
+        precondition(!MarkdownParser.isMarkdownFile(temp.appendingPathComponent("notes.txt")))
+        precondition(MarkdownParser.resolve("claude.md", base: url)?.path == other.path)
+        let file = MarkdownFile()
+        let original = "\u{feff}## Başlık\r\n"
+        try Data(original.utf8).write(to: url)
+        try file.load(url)
+        precondition(!file.editing && !file.dirty && !file.changedOnDisk && file.encodedText == original)
+        file.editing = true
+        file.text += "Test"
+        precondition(file.dirty && MarkdownWindows.shared.save(file))
+        let result = try Data(contentsOf: url)
+        precondition(!file.dirty && result == Data((original + "Test").utf8))
+        try Data("external".utf8).write(to: url)
+        precondition(file.changedOnDisk)
+        print("PASS: Markdown syntax, paths, viewer, UTF-8 save and external changes")
+    }
+
     @MainActor static func main() throws {
+        try verifyMarkdown()
         let decoder = JSONDecoder()
         let defaults = try decoder.decode(AppSettings.self, from: Data("{}".utf8))
         precondition(defaults.moduleOrder.isEmpty && !defaults.compactPanel)

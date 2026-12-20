@@ -6,6 +6,21 @@
     <description>Hâl güncellemeleri</description>
     <language>tr</language>
     <item>
+      <title>1.4.0</title>
+      <pubDate>Sun, 20 Dec 2026 02:59:45 +0300</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <ul>
+          <li>Araçlar › Markdown ile .md dosyalarını oku, ⌘E ile düzenle ve ⌘S ile kaydet.</li>
+          <li>Ayarlar › Markdown’dan Hâl’i tüm .md dosyaları için varsayılan uygulama yapabilirsin.</li>
+          <li>Ayarlar açıkken Hâl’e ⌘Tab ile dönebilirsin. Ayarlar kapanınca Hâl Dock’tan kalkar.</li>
+        </ul>
+      ]]></description>
+      <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.4.0/Hal-1.4.0.zip" sparkle:edSignature="f7rLbZic7ybNhOsuMh5djmKMqdxEEvFIKqI+C18mlka7EUxahSuhJaJoPLVZM9rSa+4I40gMVtcbzMpHLqGoCg==" length="6677907" sparkle:version="8" sparkle:shortVersionString="1.4.0" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.3.2</title>
       <pubDate>Mon, 14 Dec 2026 16:10:58 +0300</pubDate>
       <sparkle:version>7</sparkle:version>

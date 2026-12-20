@@ -5,7 +5,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
     // Uygulama
     case general, features, permissions, appearance, notifications, wake, switcher, displays
     // Modüller ve araçlar
-    case focus, quota, worship, calendar, fitness, money, downloader, ports, homebrew, mixer, updates
+    case focus, quota, worship, calendar, fitness, money, downloader, ports, homebrew, mixer, updates, markdown
     case about, changelog
 
     var id: String { rawValue }
@@ -32,7 +32,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
             switch self {
             case .app: return [.general, .features, .permissions, .appearance, .notifications]
             case .modules: return [.focus, .worship, .fitness, .money]
-            case .tools: return [.quota, .calendar, .wake, .switcher, .displays, .mixer, .downloader, .ports, .homebrew, .updates]
+            case .tools: return [.quota, .calendar, .wake, .switcher, .displays, .mixer, .downloader, .ports, .homebrew, .updates, .markdown]
             case .info: return [.about, .changelog]
             }
         }
@@ -59,6 +59,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
         case .homebrew: return "Homebrew"
         case .mixer: return L("Ses", "Sound")
         case .updates: return L("Güncellemeler", "Updates")
+        case .markdown: return "Markdown"
         case .about: return L("Hakkında", "About")
         case .changelog: return L("Yenilikler", "What's New")
         }
@@ -85,6 +86,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Identifiable {
         case .homebrew: return "shippingbox"
         case .mixer: return "speaker.wave.2"
         case .updates: return "arrow.triangle.2.circlepath"
+        case .markdown: return "doc.richtext"
         case .about: return "info.circle"
         case .changelog: return "sparkles"
         }
@@ -294,6 +296,7 @@ struct SettingsView: View {
         case .homebrew: HomebrewPanel()
         case .mixer: VolumeMixerPanel()
         case .updates: UpdatesPanel()
+        case .markdown: MarkdownSettingsPage()
         case .about: aboutTab
         case .changelog: changelogTab
         }

@@ -30,6 +30,7 @@
 - **Ajan oturumları:** Claude Code ve Codex hangi projede, ne zamandır çalışıyor, seni bekliyor mu. Satıra tıklayınca penceresi öne gelir.
 - **Kişisel:** Bugün panosu, hafta özeti, gün sonu; otomatik odak ölçümü; namaz vakitleri ve takibi; antrenman, ilaç ve takviye, su ve protein; abonelik ve faturalar.
 - **Sistem:** Uyanık tutma, ekran parlaklığı, uygulama başına ses, pil ve güç.
+- **Markdown:** Araçlar › Markdown ile .md dosyalarını oku, ⌘E ile düzenle ve ⌘S ile kaydet. Finder’da tüm .md dosyalarını çift tıklayarak açmak için Ayarlar › Markdown › **.md için varsayılan yap** seçeneğini kullan.
 - **Araçlar:** Video indirici (yt-dlp), Homebrew, güncellemeler, portlar, temizlik modu, pencere değiştirici.
 - **Modüler:** Kapattığın modülün veri kaynağı ve bildirimleri de durur.
 - Dock'ta ikon bırakmaz. Türkçe ve İngilizce arayüz, dil anında değişir. Sparkle ile güncelleme.
@@ -59,6 +60,17 @@ yenile, ayarlar, araçlar, temizlik modu ve uyanık tutma vardır. Raptiye panel
   onay beklediğinde içinde "?" olan turuncu.
 - **Kota:** açık sağlayıcılar 3,5 saniyede bir döner; %80'i geçince turuncu, %95'i geçince kırmızı.
 
+### Markdown ve pencere geçişi
+
+**Araçlar › Markdown** penceresine bir veya daha fazla dosya bırak ya da ⌘O ile aç.
+Başlıklar, tablolar, görev listeleri, alıntılar, kod blokları ve bağlantılar okuma modunda görünür.
+⌘E ile kaynak metin ve önizleme arasında geçiş yap. ⌘N yeni belge açar, ⌘S kaydeder, ⇧⌘S farklı kaydeder.
+
+Finder’da tek bir dosya için **Birlikte Aç › Hâl** seçeneğini kullan. Tüm .md dosyaları için
+**Ayarlar › Markdown › .md için varsayılan yap** düğmesine bas ve macOS sorarsa onayla.
+
+Ayarlar açıkken ⌘Tab ile Hâl’e dönebilirsin. Ayarlar’ı kapatınca Hâl Dock’tan kalkar ve menü çubuğunda çalışır.
+
 <details>
 <summary><b>Modüller</b></summary>
 
@@ -75,10 +87,12 @@ yenile, ayarlar, araçlar, temizlik modu ve uyanık tutma vardır. Raptiye panel
 Kayıtlar `~/Library/Application Support/Hal/` altında, 400 günlük geçmişle tutulur.
 </details>
 
+<a id="gizlilik-uygulama-ne-okur"></a>
+
 <details>
 <summary><b>Gizlilik: Hâl ne okur?</b></summary>
 
-Hâl sandbox'lı değildir. Okuduğu her şey burada; hiçbir veri bir sunucuya gönderilmez.
+Hâl sandbox'lı değildir. Markdown belgeleri Mac’inde işlenir. Uzak bir görseli yüklemeyi seçersen Hâl görseli ilgili sunucudan ister.
 
 | Ne | Nereden | Okunmayan |
 |---|---|---|
@@ -89,6 +103,7 @@ Hâl sandbox'lı değildir. Okuduğu her şey burada; hiçbir veri bir sunucuya 
 | Namaz vakitleri | `api.aladhan.com`, şehir seçilince | Konum izni istenmez |
 | Takvim | EventKit, izin verilince | — |
 | Temizlik modu | Erişilebilirlik | Esc sayacı dışında hiçbir tuş |
+| Markdown | Açtığın dosyalar ve içlerindeki yerel görseller | Uzak görseller yalnızca yüklemeyi seçtiğinde istenir |
 | Ses mikseri | Çalan süreçler | Kayıt tutulmaz |
 </details>
 
@@ -113,7 +128,7 @@ python3 scripts/localize.py --check # çeviri kapsamı ve biçim argümanları
 | `Sources` | SwiftUI uygulaması; modül kaydı `Modules.swift`, durum `AppStore.swift` |
 | `Sources/Views` | panel, ayarlar ve modül görünümleri |
 | `Resources` | ikonlar, `tr.lproj` ve `en.lproj` metinleri |
-| `Tests` | ayar, güç okuması ve yerelleştirme testleri |
+| `Tests` | Markdown, ayar, güç okuması ve yerelleştirme testleri |
 | `scripts` | yerelleştirme, ikon, doğrulama ve yayın betikleri |
 
 `build.sh` anahtar zincirindeki ilk Apple Development veya Developer ID sertifikasıyla imzalar
@@ -135,6 +150,7 @@ DMG'sini indirir.
 
 Tamamı uygulamadaki Ayarlar › Yenilikler sayfasında ve [Releases](https://github.com/tahsingibi/hal/releases)'ta.
 
+- **1.4.0** · Markdown görüntüleyici ve editör, .md için varsayılan uygulama seçimi ve Ayarlar açıkken ⌘Tab desteği.
 - **1.3.2:** Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler.
 - **1.3.1:** Menü çubuğu öğesi sabit genişlikte; sıra vakit · ajan noktası · kota. Hakkında'da destek kartı ve bağlantılar.
 - **1.3.0:** Tek menü çubuğu öğesi, ajan durumu, oturumlar sağlayıcısının altında, Bugün özeti.

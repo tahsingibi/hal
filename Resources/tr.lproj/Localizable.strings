@@ -183,6 +183,7 @@
 "Checks supported developer update feeds." = "Desteklenen geliştirici güncelleme akışlarını denetler.";
 "Chest + triceps" = "Göğüs + Triceps";
 "Choose" = "Seç";
+"Choose Tools › Markdown or use Open With › Hâl in Finder." = "Araçlar › Markdown’ı aç veya Finder’da Birlikte Aç › Hâl’i seç.";
 "Choose a city in Settings › Prayer for times." = "Vakitler için Ayarlar › İbadet’ten bir şehir seç.";
 "Choose a location · Settings › Prayer" = "Konum seç · Ayarlar › İbadet";
 "Choose location" = "Konum seç";
@@ -221,10 +222,12 @@
 "Copy" = "Kopyala";
 "Copy diagnostics" = "Tanılamayı kopyala";
 "Could not build the prayer times address" = "Namaz vakti adresi oluşturulamadı";
+"Could not change the default app" = "Varsayılan uygulama değiştirilemedi";
 "Could not change this display’s brightness. Try Display Settings." = "Bu ekranın parlaklığı değiştirilemedi. Ekran ayarlarından tekrar dene.";
 "Could not check Homebrew updates." = "Homebrew güncellemeleri denetlenemedi.";
 "Could not check macOS updates." = "macOS güncellemeleri denetlenemedi.";
 "Could not load prayer times (HTTP %1$d)" = "Namaz vakitleri alınamadı (HTTP %1$d)";
+"Could not open the file" = "Dosya açılamadı";
 "Could not read %1$@ quota" = "%1$@ kotası okunamadı";
 "Could not read JSON" = "JSON okunamadı";
 "Could not read command output" = "Komut çıktısı okunamadı";
@@ -239,6 +242,7 @@
 "Could not refresh the Grok session (HTTP %1$d)." = "Grok oturumu yenilenemedi (HTTP %1$d).";
 "Could not refresh the Grok session." = "Grok oturumu yenilenemedi.";
 "Could not save the Grok session." = "Grok oturumu kaydedilemedi.";
+"Could not save the file" = "Dosya kaydedilemedi";
 "Could not separate app audio (%1$@). Allow system audio recording for Hâl in System Settings." = "Uygulama sesi ayrılamadı (%1$@). Sistem Ayarları’nda Hâl için sistem sesi kaydına izin ver.";
 "Could not stop it." = "Durdurulamadı.";
 "Couldn’t use the reset" = "Hak kullanılamadı";
@@ -279,9 +283,11 @@
 "Displays" = "Ekranlar";
 "Diyanet (Turkey)" = "Diyanet İşleri (Türkiye)";
 "Diyanet / Shafi'i" = "Diyanet / Şafii";
+"Do not save" = "Kaydetme";
 "Done" = "Tamamlandı";
 "Done · Show in Finder" = "Tamamlandı · Finder’da göster";
 "Dose" = "Doz";
+"Double-click in Finder" = "Finder’da çift tıklama";
 "Download" = "İndir";
 "Download finished" = "İndirme tamamlandı";
 "Download video" = "Video indir";
@@ -290,10 +296,12 @@
 "Download video…" = "Video indir…";
 "Downloading" = "İndiriliyor";
 "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew." = "İndirme yt-dlp ve ffmpeg ile yapılır. Homebrew ile kurabilirsin.";
+"Drop a .md file here to read it." = "Okumak için bir .md dosyasını buraya bırak.";
 "Duration" = "Süre";
 "Each enabled provider’s quota rotates in one menu bar item." = "Açık sağlayıcıların kotası menü çubuğunda tek bir alanda sırayla gösterilir.";
 "Each event is notified once; it doesn’t repeat for the same window." = "Her olay bir kez bildirilir; aynı pencere için tekrarlamaz.";
 "Each quota and the prayer time get their own menu bar item." = "Her kota ve namaz vakti menü çubuğunda ayrı öğe olarak durur.";
+"Edit" = "Düzenle";
 "Edit app list" = "Uygulama listesini düzenle";
 "Egypt" = "Mısır";
 "Enable" = "Etkinleştir";
@@ -313,6 +321,7 @@
 "Extra usage" = "Ek kullanım";
 "Fajr" = "İmsak";
 "Features" = "Özellikler";
+"Files open in reading mode. Choose Edit to change the Markdown source." = "Dosyalar okuma modunda açılır. Düzenle ile Markdown metnini değiştirebilirsin.";
 "Filter installed packages" = "Yüklü paketleri filtrele";
 "Find a new package" = "Yeni bir paket bul";
 "Find packages" = "Paket bul";
@@ -373,6 +382,7 @@
 "Hâl is free and open source." = "Hâl ücretsiz ve açık kaynak.";
 "Hâl is free. If you like it:" = "Hâl ücretsiz. Beğendiysen:";
 "Hâl is ready in the menu bar when your Mac starts." = "Mac açıldığında Hâl menü çubuğunda hazır olur.";
+"Hâl is the default" = "Hâl varsayılan";
 "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again." = "Klavyeyi güvenle kilitlemek için Hâl’in Erişilebilirlik iznine ihtiyacı var. İzin verip tekrar dene.";
 "Hâl · Download video" = "Hâl · Video indir";
 "Hâl · Open ports" = "Hâl · Açık portlar";
@@ -447,6 +457,7 @@
 "Listening ports and their processes." = "Dinleyen portlar ve süreçleri.";
 "Lists windows on the currently visible desktops." = "Görünür masaüstlerindeki pencereleri listeler.";
 "Lists windows on the display where the switcher opens." = "Değiştiricinin açıldığı ekrana ait pencereleri listeler.";
+"Load image" = "Görseli yükle";
 "Loading prayer times…" = "Vakitler yükleniyor…";
 "Location" = "Konum";
 "Location is chosen manually. Prayer times do not require system location access." = "Konum elle seçilir. Namaz vakitleri için sistem konum izni gerekmez.";
@@ -465,6 +476,7 @@
 "Mark prayers you prayed and meds or supplements you took while away. Last %1$d days." = "Dışarıdayken kıldığın namazı, aldığın ilaç veya takviyeyi burada işaretle. Son %1$d gün.";
 "Mark remaining | Kalanları işaretle" = "Kalanları işaretle";
 "Mark remaining | Kalanı işaretle" = "Kalanı işaretle";
+"Markdown…" = "Markdown…";
 "Marked as prayed" = "Kılındı olarak işaretlendi";
 "Maximum columns" = "En fazla sütun";
 "Measure automatically" = "Otomatik ölç";
@@ -496,6 +508,7 @@
 "Near the limit" = "Limite yaklaşıldı";
 "Neither the Codex app nor its CLI was found." = "Codex uygulaması ya da CLI’si bulunamadı.";
 "New" = "Yeni";
+"New document" = "Yeni belge";
 "New versions are installed from their own sources." = "Yeni sürümler kendi kaynaklarından yüklenir.";
 "Next event" = "Sonraki olay";
 "Next expires in %1$@" = "Sıradaki %1$@ içinde sona erer";
@@ -536,6 +549,7 @@
 "Not found" = "Bulunamadı";
 "Not granted" = "İzin verilmedi";
 "Not reported by system" = "Sistem bildirmiyor";
+"Not saved" = "Kaydedilmemiş";
 "Note on screen" = "Ekrandaki not";
 "Nothing to mark. Turn on prayer or meds & supplements tracking in Settings." = "İşaretlenecek bir şey yok. Namaz veya ilaç/takviye takibini Ayarlar’dan aç.";
 "Nothing to show. Turn on modules in Settings." = "Gösterilecek bir şey yok. Ayarlar’dan modülleri aç.";
@@ -545,6 +559,7 @@
 "Now" = "Şu an";
 "Nutrition" = "Beslenme";
 "Nutrition goal" = "Beslenme hedefi";
+"OK" = "Tamam";
 "Off" = "Kapalı";
 "On" = "Açık";
 "On battery" = "Pilde";
@@ -558,7 +573,9 @@
 "Open" = "Aç";
 "Open Homebrew website" = "Homebrew web sitesini aç";
 "Open Settings" = "Ayarları aç";
+"Open all .md files in Hâl. macOS may ask for confirmation." = "Tüm .md dosyalarını Hâl’de aç. macOS onay isteyebilir.";
 "Open audio recording permission" = "Ses kaydı iznini aç";
+"Open file…" = "Dosya aç…";
 "Open in Finder" = "Finder’da aç";
 "Open on icon click" = "İkona tıklayınca aç";
 "Open ports" = "Açık portlar";
@@ -572,6 +589,7 @@
 "Outdated formulae and casks are upgraded. Some apps may reopen." = "Eski formüller ve cask’ler yükseltilir. Bazı uygulamalar yeniden açılabilir.";
 "Output" = "Çıkış";
 "Overview" = "Genel";
+"Overwrite" = "Üzerine yaz";
 "PID %1$d will quit. %2$@" = "PID %1$d kapanır. %2$@";
 "Package type" = "Paket türü";
 "Packages" = "Paketler";
@@ -665,6 +683,9 @@
 "Right" = "Sağ";
 "Running" = "Çalışıyor";
 "Russia" = "Rusya";
+"Save" = "Kaydet";
+"Save As…" = "Farklı kaydet…";
+"Save changes?" = "Değişiklikler kaydedilsin mi?";
 "Save location" = "Kaydetme konumu";
 "Saves the link’s audio as a high quality MP3." = "Bağlantıdaki sesi en yüksek kalitede MP3 olarak kaydeder.";
 "Saves the link’s video in the best quality as MP4." = "Bağlantıdaki videoyu en iyi kalitede MP4 olarak kaydeder.";
@@ -690,10 +711,12 @@
 "Session (5 hours)" = "Oturum (5 saat)";
 "Sessions | Oturum" = "Oturum";
 "Sessions | Oturumlar" = "Oturumlar";
+"Set as default for .md" = ".md için varsayılan yap";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Set, tekrar ve ağırlık kaydı bilerek yok: menü çubuğu penceresi bunun için dar ve girişi her gün yapmak sürdürülemez. Burada tutulan soru şu — bugün ne var, yaptım mı, kaç gündür sürüyor.";
 "Settings" = "Ayarlar";
 "Settings › Prayer" = "Ayarlar › İbadet";
 "Settings…" = "Ayarlar…";
+"Shortcuts" = "Kısayollar";
 "Shoulders + core" = "Omuz + Karın";
 "Show dependencies" = "Bağımlılıkları göster";
 "Show fullscreen windows" = "Tam ekran pencereleri göster";
@@ -712,7 +735,7 @@
 "Small" = "Küçük";
 "Software dimming" = "Yazılımsal karartma";
 "Sound" = "Ses";
-"Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened." = "Ses, uyanık tutma, indirici, portlar, Homebrew ve güncellemeler Araçlar ve Çalışma bölümlerinde. Yalnızca açtığında yüklenirler.";
+"Sound, keep awake, downloader, ports, Homebrew, updates and Markdown are in the Work and Tools sections. Their panels load when opened." = "Ses, uyanık tutma, indirici, portlar, Homebrew, güncellemeler ve Markdown Araçlar ve Çalışma bölümlerinde. Yalnızca açtığında yüklenirler.";
 "Sound…" = "Ses…";
 "Source" = "Kaynak";
 "Source code" = "Kaynak kodu";
@@ -754,6 +777,7 @@
 "The clicked item" = "Tıklanan öğenin detayı";
 "The command or address must return JSON; usage percent and reset time are read from its fields." = "Komut ya da adres JSON döndürmeli; kullanım yüzdesi ve sıfırlanma zamanı alanlarından okunur.";
 "The counter and seven-day history live in the local daily.json file; pomodoro and task management are intentionally absent." = "Sayaç ve yedi günlük geçmiş yerel daily.json dosyasında tutulur; pomodoro ve görev yönetimi bilerek yok.";
+"The file changed outside Hâl." = "Dosya Hâl dışında değişti.";
 "The keyboard lock couldn’t be set up. Remove Hâl from the Accessibility list, add it again, then retry." = "Klavye kilidi kurulamadı. Hâl’i Erişilebilirlik listesinden kaldırıp yeniden ekle, sonra tekrar dene.";
 "The keyboard, system keys, scrolling and trackpad gestures are locked; mouse and trackpad clicks still work. Press Esc 5 times or click Unlock on screen to stop." = "Klavye, sistem tuşları, kaydırma ve trackpad hareketleri kilitlenir; fare ve trackpad tıklamaları çalışır. Kilidi açmak için Esc’ye 5 kez bas ya da ekrandaki Kilidi aç düğmesine tıkla.";
 "The latest changes in Hâl." = "Hâl’deki son değişiklikler.";
@@ -768,6 +792,8 @@
 "This Mac has no lid" = "Bu Mac’te kapak yok";
 "This Mac has no lid." = "Bu Mac’te kapak yok.";
 "This combination is already assigned to another switcher action." = "Bu birleşim başka bir değiştirici eyleminde kullanılıyor.";
+"This document is empty" = "Bu belge boş";
+"This file is open in another Hâl window." = "Bu dosya başka bir Hâl penceresinde açık.";
 "This module is turned off" = "Bu modül kapalı";
 "This process cannot be stopped." = "Bu süreç durdurulamaz.";
 "This week" = "Bu hafta";
@@ -801,7 +827,9 @@
 "Unreadable" = "Okunamıyor";
 "Until full" = "Dolmasına";
 "Until…" = "Saate kadar…";
-"Untitled" = "Başlıksız";
+"Untitled | Adsız" = "Adsız";
+"Untitled | Başlıksız" = "Başlıksız";
+"Untitled.md" = "Adsız.md";
 "Update Homebrew packages…" = "Homebrew paketlerini güncelle…";
 "Update now" = "Şimdi güncelle";
 "Update skipped" = "güncelleme atlandı";
@@ -829,7 +857,11 @@
 "Video (MP4)" = "Video (MP4)";
 "Video downloader" = "Video indirici";
 "Video link" = "Video bağlantısı";
-"View" = "Görünüm";
+"View / Edit" = "Görüntüle / Düzenle";
+"View Markdown files, and edit them when you want." = "Markdown dosyalarını görüntüle, istersen düzenle.";
+"View and edit .md files." = ".md dosyalarını aç ve düzenle.";
+"View | Görüntüle" = "Görüntüle";
+"View | Görünüm" = "Görünüm";
 "Volume mixer" = "Ses mikseri";
 "Waiting for a condition" = "Koşul bekleniyor";
 "Waiting for keyboard access. Leave any secure password field and try again." = "Klavye bağlantısı bekleniyor. Güvenli parola alanından çıktıktan sonra tekrar dene.";
@@ -935,3 +967,4 @@
 "yt-dlp exited with code %1$d" = "yt-dlp %1$d koduyla çıktı";
 "yt-dlp is missing" = "yt-dlp yok";
 "yt-dlp not found." = "yt-dlp bulunamadı.";
+"⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save" = "⌘O Aç   ·   ⌘N Yeni   ·   ⌘E Görüntüle / Düzenle   ·   ⌘S Kaydet";

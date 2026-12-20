@@ -393,6 +393,9 @@ private struct ToolsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            row("doc.richtext", "Markdown", L(".md dosyalarını aç ve düzenle.", "View and edit .md files.")) {
+                NotificationCenter.default.post(name: .halOpenMarkdown, object: nil)
+            }
             row("arrow.down.circle", L("Video indirici", "Video downloader"),
                 L("Bağlantıdan video ya da ses indir.", "Download video or audio from a link.")) { open(.downloader) }
             row("shippingbox", "Homebrew", L("Paketleri ara, kur ve güncelle.", "Search, install and upgrade packages.")) { open(.homebrew) }
@@ -676,6 +679,7 @@ private struct PowerSparkline: View {
 extension Notification.Name {
     static let halOpenSettings = Notification.Name("hal.openSettings")
     static let halShowWelcome = Notification.Name("hal.showWelcome")
+    static let halOpenMarkdown = Notification.Name("hal.openMarkdown")
 }
 
 // MARK: - Layout

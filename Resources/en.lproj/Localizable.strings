@@ -183,6 +183,7 @@
 "Checks supported developer update feeds." = "Checks supported developer update feeds.";
 "Chest + triceps" = "Chest + triceps";
 "Choose" = "Choose";
+"Choose Tools › Markdown or use Open With › Hâl in Finder." = "Choose Tools › Markdown or use Open With › Hâl in Finder.";
 "Choose a city in Settings › Prayer for times." = "Choose a city in Settings › Prayer for times.";
 "Choose a location · Settings › Prayer" = "Choose a location · Settings › Prayer";
 "Choose location" = "Choose location";
@@ -221,10 +222,12 @@
 "Copy" = "Copy";
 "Copy diagnostics" = "Copy diagnostics";
 "Could not build the prayer times address" = "Could not build the prayer times address";
+"Could not change the default app" = "Could not change the default app";
 "Could not change this display’s brightness. Try Display Settings." = "Could not change this display’s brightness. Try Display Settings.";
 "Could not check Homebrew updates." = "Could not check Homebrew updates.";
 "Could not check macOS updates." = "Could not check macOS updates.";
 "Could not load prayer times (HTTP %1$d)" = "Could not load prayer times (HTTP %1$d)";
+"Could not open the file" = "Could not open the file";
 "Could not read %1$@ quota" = "Could not read %1$@ quota";
 "Could not read JSON" = "Could not read JSON";
 "Could not read command output" = "Could not read command output";
@@ -239,6 +242,7 @@
 "Could not refresh the Grok session (HTTP %1$d)." = "Could not refresh the Grok session (HTTP %1$d).";
 "Could not refresh the Grok session." = "Could not refresh the Grok session.";
 "Could not save the Grok session." = "Could not save the Grok session.";
+"Could not save the file" = "Could not save the file";
 "Could not separate app audio (%1$@). Allow system audio recording for Hâl in System Settings." = "Could not separate app audio (%1$@). Allow system audio recording for Hâl in System Settings.";
 "Could not stop it." = "Could not stop it.";
 "Couldn’t use the reset" = "Couldn’t use the reset";
@@ -279,9 +283,11 @@
 "Displays" = "Displays";
 "Diyanet (Turkey)" = "Diyanet (Turkey)";
 "Diyanet / Shafi'i" = "Diyanet / Shafi'i";
+"Do not save" = "Do not save";
 "Done" = "Done";
 "Done · Show in Finder" = "Done · Show in Finder";
 "Dose" = "Dose";
+"Double-click in Finder" = "Double-click in Finder";
 "Download" = "Download";
 "Download finished" = "Download finished";
 "Download video" = "Download video";
@@ -290,10 +296,12 @@
 "Download video…" = "Download video…";
 "Downloading" = "Downloading";
 "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew." = "Downloads use yt-dlp and ffmpeg. You can install them with Homebrew.";
+"Drop a .md file here to read it." = "Drop a .md file here to read it.";
 "Duration" = "Duration";
 "Each enabled provider’s quota rotates in one menu bar item." = "Each enabled provider’s quota rotates in one menu bar item.";
 "Each event is notified once; it doesn’t repeat for the same window." = "Each event is notified once; it doesn’t repeat for the same window.";
 "Each quota and the prayer time get their own menu bar item." = "Each quota and the prayer time get their own menu bar item.";
+"Edit" = "Edit";
 "Edit app list" = "Edit app list";
 "Egypt" = "Egypt";
 "Enable" = "Enable";
@@ -313,6 +321,7 @@
 "Extra usage" = "Extra usage";
 "Fajr" = "Fajr";
 "Features" = "Features";
+"Files open in reading mode. Choose Edit to change the Markdown source." = "Files open in reading mode. Choose Edit to change the Markdown source.";
 "Filter installed packages" = "Filter installed packages";
 "Find a new package" = "Find a new package";
 "Find packages" = "Find packages";
@@ -373,6 +382,7 @@
 "Hâl is free and open source." = "Hâl is free and open source.";
 "Hâl is free. If you like it:" = "Hâl is free. If you like it:";
 "Hâl is ready in the menu bar when your Mac starts." = "Hâl is ready in the menu bar when your Mac starts.";
+"Hâl is the default" = "Hâl is the default";
 "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again." = "Hâl needs Accessibility permission to lock the keyboard safely. Grant it and try again.";
 "Hâl · Download video" = "Hâl · Download video";
 "Hâl · Open ports" = "Hâl · Open ports";
@@ -447,6 +457,7 @@
 "Listening ports and their processes." = "Listening ports and their processes.";
 "Lists windows on the currently visible desktops." = "Lists windows on the currently visible desktops.";
 "Lists windows on the display where the switcher opens." = "Lists windows on the display where the switcher opens.";
+"Load image" = "Load image";
 "Loading prayer times…" = "Loading prayer times…";
 "Location" = "Location";
 "Location is chosen manually. Prayer times do not require system location access." = "Location is chosen manually. Prayer times do not require system location access.";
@@ -465,6 +476,7 @@
 "Mark prayers you prayed and meds or supplements you took while away. Last %1$d days." = "Mark prayers you prayed and meds or supplements you took while away. Last %1$d days.";
 "Mark remaining | Kalanları işaretle" = "Mark remaining";
 "Mark remaining | Kalanı işaretle" = "Mark remaining";
+"Markdown…" = "Markdown…";
 "Marked as prayed" = "Marked as prayed";
 "Maximum columns" = "Maximum columns";
 "Measure automatically" = "Measure automatically";
@@ -496,6 +508,7 @@
 "Near the limit" = "Near the limit";
 "Neither the Codex app nor its CLI was found." = "Neither the Codex app nor its CLI was found.";
 "New" = "New";
+"New document" = "New document";
 "New versions are installed from their own sources." = "New versions are installed from their own sources.";
 "Next event" = "Next event";
 "Next expires in %1$@" = "Next expires in %1$@";
@@ -536,6 +549,7 @@
 "Not found" = "Not found";
 "Not granted" = "Not granted";
 "Not reported by system" = "Not reported by system";
+"Not saved" = "Not saved";
 "Note on screen" = "Note on screen";
 "Nothing to mark. Turn on prayer or meds & supplements tracking in Settings." = "Nothing to mark. Turn on prayer or meds & supplements tracking in Settings.";
 "Nothing to show. Turn on modules in Settings." = "Nothing to show. Turn on modules in Settings.";
@@ -545,6 +559,7 @@
 "Now" = "Now";
 "Nutrition" = "Nutrition";
 "Nutrition goal" = "Nutrition goal";
+"OK" = "OK";
 "Off" = "Off";
 "On" = "On";
 "On battery" = "On battery";
@@ -558,7 +573,9 @@
 "Open" = "Open";
 "Open Homebrew website" = "Open Homebrew website";
 "Open Settings" = "Open Settings";
+"Open all .md files in Hâl. macOS may ask for confirmation." = "Open all .md files in Hâl. macOS may ask for confirmation.";
 "Open audio recording permission" = "Open audio recording permission";
+"Open file…" = "Open file…";
 "Open in Finder" = "Open in Finder";
 "Open on icon click" = "Open on icon click";
 "Open ports" = "Open ports";
@@ -572,6 +589,7 @@
 "Outdated formulae and casks are upgraded. Some apps may reopen." = "Outdated formulae and casks are upgraded. Some apps may reopen.";
 "Output" = "Output";
 "Overview" = "Overview";
+"Overwrite" = "Overwrite";
 "PID %1$d will quit. %2$@" = "PID %1$d will quit. %2$@";
 "Package type" = "Package type";
 "Packages" = "Packages";
@@ -665,6 +683,9 @@
 "Right" = "Right";
 "Running" = "Running";
 "Russia" = "Russia";
+"Save" = "Save";
+"Save As…" = "Save As…";
+"Save changes?" = "Save changes?";
 "Save location" = "Save location";
 "Saves the link’s audio as a high quality MP3." = "Saves the link’s audio as a high quality MP3.";
 "Saves the link’s video in the best quality as MP4." = "Saves the link’s video in the best quality as MP4.";
@@ -690,10 +711,12 @@
 "Session (5 hours)" = "Session (5 hours)";
 "Sessions | Oturum" = "Sessions";
 "Sessions | Oturumlar" = "Sessions";
+"Set as default for .md" = "Set as default for .md";
 "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted." = "Sets, reps, and weight logging are intentionally missing: the menu bar window is too narrow for that, and entering it every day isn’t sustainable. The question kept here is — what’s on today, did I do it, how many days has it lasted.";
 "Settings" = "Settings";
 "Settings › Prayer" = "Settings › Prayer";
 "Settings…" = "Settings…";
+"Shortcuts" = "Shortcuts";
 "Shoulders + core" = "Shoulders + core";
 "Show dependencies" = "Show dependencies";
 "Show fullscreen windows" = "Show fullscreen windows";
@@ -712,7 +735,7 @@
 "Small" = "Small";
 "Software dimming" = "Software dimming";
 "Sound" = "Sound";
-"Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened." = "Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened.";
+"Sound, keep awake, downloader, ports, Homebrew, updates and Markdown are in the Work and Tools sections. Their panels load when opened." = "Sound, keep awake, downloader, ports, Homebrew, updates and Markdown are in the Work and Tools sections. Their panels load when opened.";
 "Sound…" = "Sound…";
 "Source" = "Source";
 "Source code" = "Source code";
@@ -754,6 +777,7 @@
 "The clicked item" = "The clicked item";
 "The command or address must return JSON; usage percent and reset time are read from its fields." = "The command or address must return JSON; usage percent and reset time are read from its fields.";
 "The counter and seven-day history live in the local daily.json file; pomodoro and task management are intentionally absent." = "The counter and seven-day history live in the local daily.json file; pomodoro and task management are intentionally absent.";
+"The file changed outside Hâl." = "The file changed outside Hâl.";
 "The keyboard lock couldn’t be set up. Remove Hâl from the Accessibility list, add it again, then retry." = "The keyboard lock couldn’t be set up. Remove Hâl from the Accessibility list, add it again, then retry.";
 "The keyboard, system keys, scrolling and trackpad gestures are locked; mouse and trackpad clicks still work. Press Esc 5 times or click Unlock on screen to stop." = "The keyboard, system keys, scrolling and trackpad gestures are locked; mouse and trackpad clicks still work. Press Esc 5 times or click Unlock on screen to stop.";
 "The latest changes in Hâl." = "The latest changes in Hâl.";
@@ -768,6 +792,8 @@
 "This Mac has no lid" = "This Mac has no lid";
 "This Mac has no lid." = "This Mac has no lid.";
 "This combination is already assigned to another switcher action." = "This combination is already assigned to another switcher action.";
+"This document is empty" = "This document is empty";
+"This file is open in another Hâl window." = "This file is open in another Hâl window.";
 "This module is turned off" = "This module is turned off";
 "This process cannot be stopped." = "This process cannot be stopped.";
 "This week" = "This week";
@@ -801,7 +827,9 @@
 "Unreadable" = "Unreadable";
 "Until full" = "Until full";
 "Until…" = "Until…";
-"Untitled" = "Untitled";
+"Untitled | Adsız" = "Untitled";
+"Untitled | Başlıksız" = "Untitled";
+"Untitled.md" = "Untitled.md";
 "Update Homebrew packages…" = "Update Homebrew packages…";
 "Update now" = "Update now";
 "Update skipped" = "Update skipped";
@@ -829,7 +857,11 @@
 "Video (MP4)" = "Video (MP4)";
 "Video downloader" = "Video downloader";
 "Video link" = "Video link";
-"View" = "View";
+"View / Edit" = "View / Edit";
+"View Markdown files, and edit them when you want." = "View Markdown files, and edit them when you want.";
+"View and edit .md files." = "View and edit .md files.";
+"View | Görüntüle" = "View";
+"View | Görünüm" = "View";
 "Volume mixer" = "Volume mixer";
 "Waiting for a condition" = "Waiting for a condition";
 "Waiting for keyboard access. Leave any secure password field and try again." = "Waiting for keyboard access. Leave any secure password field and try again.";
@@ -935,3 +967,4 @@
 "yt-dlp exited with code %1$d" = "yt-dlp exited with code %1$d";
 "yt-dlp is missing" = "yt-dlp is missing";
 "yt-dlp not found." = "yt-dlp not found.";
+"⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save" = "⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save";

@@ -30,6 +30,7 @@
 - **Agent sessions:** which project Claude Code and Codex are working in, for how long, and whether they're waiting on you. Click a row to bring its window forward.
 - **Personal:** Today board, week summary, day close; automatic focus tracking; prayer times and tracking; workouts, meds and supplements, water and protein; subscriptions and bills.
 - **System:** Keep awake, display brightness, per-app volume, battery and power.
+- **Markdown:** Open .md files from Tools › Markdown, switch to editing with ⌘E and save with ⌘S. To open all .md files in Hâl by double-clicking in Finder, choose Settings › Markdown › **Set as default for .md**.
 - **Tools:** Video downloader (yt-dlp), Homebrew, updates, ports, cleaning mode, window switcher.
 - **Modular:** Turning a module off also stops its data source and notifications.
 - No Dock icon. Turkish and English interface, switches instantly. Updates through Sparkle.
@@ -60,6 +61,17 @@ settings, tools, cleaning mode and keep awake. The pin keeps the panel open, `Es
   you something or waits for approval.
 - **Quota:** enabled providers rotate every 3.5 seconds; orange above 80%, red above 95%.
 
+### Markdown and window switching
+
+Drop one or more files into **Tools › Markdown** or open them with ⌘O. Reading mode displays headings,
+tables, task lists, quotes, code blocks and links. Use ⌘E to switch between source and preview.
+Press ⌘N for a new document, ⌘S to save or ⇧⌘S to save a copy under another name.
+
+In Finder, choose **Open With › Hâl** for a single file. For all .md files, choose
+**Settings › Markdown › Set as default for .md** and confirm if macOS asks.
+
+Use ⌘Tab to return to Hâl while Settings is open. Close Settings and Hâl leaves the Dock and stays in the menu bar.
+
 <details>
 <summary><b>Modules</b></summary>
 
@@ -76,10 +88,12 @@ settings, tools, cleaning mode and keep awake. The pin keeps the panel open, `Es
 Records live in `~/Library/Application Support/Hal/` with 400 days of history.
 </details>
 
+<a id="privacy"></a>
+
 <details>
 <summary><b>Privacy: what does Hâl read?</b></summary>
 
-Hâl is not sandboxed. Everything it reads is listed here; no data is sent to any server.
+Hâl is not sandboxed. Markdown files are processed on your Mac. If you choose to load a remote image, Hâl requests it from the image host.
 
 | What | From | Never read |
 |---|---|---|
@@ -90,6 +104,7 @@ Hâl is not sandboxed. Everything it reads is listed here; no data is sent to an
 | Prayer times | `api.aladhan.com`, once a city is chosen | No location permission requested |
 | Calendar | EventKit, once allowed | — |
 | Cleaning mode | Accessibility | Any key besides the Esc counter |
+| Markdown | Files you open and local images they reference | Remote images are requested only when you choose to load them |
 | Sound mixer | Playing processes | Nothing is recorded |
 </details>
 
@@ -114,7 +129,7 @@ python3 scripts/localize.py --check # translation coverage and format arguments
 | `Sources` | SwiftUI app; module registry in `Modules.swift`, state in `AppStore.swift` |
 | `Sources/Views` | panel, settings and module views |
 | `Resources` | icons, `tr.lproj` and `en.lproj` strings |
-| `Tests` | settings, power reading and localization tests |
+| `Tests` | Markdown, settings, power reading and localization tests |
 | `scripts` | localization, icon, verification and release scripts |
 
 `build.sh` signs with the first Apple Development or Developer ID certificate in the keychain (override with
@@ -135,6 +150,7 @@ Attach the DMG, SHA-256 and zip to a `vX.Y.Z` release. The app reads updates fro
 
 The full list is in Settings › What's New and on [Releases](https://github.com/tahsingibi/hal/releases).
 
+- **1.4.0** · Markdown viewer and editor, a default app option for .md files and ⌘Tab support while Settings is open.
 - **1.3.2:** The window switcher checks keyboard listener availability before taking over macOS shortcuts.
 - **1.3.1:** Fixed-width menu bar item; order is prayer time · agent dot · quota. Support card and links in About.
 - **1.3.0:** One menu bar item, agent status, sessions under their provider, Today summary.

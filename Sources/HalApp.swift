@@ -10,6 +10,12 @@ struct HalApp: App {
             SettingsView()
                 .environmentObject(delegate.store)
         }
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button(L("Ayarlar…", "Settings…")) { delegate.statusBar?.showSettings() }
+                    .keyboardShortcut(",")
+            }
+        }
     }
 }
 
@@ -39,8 +45,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening the .app again should offer a window even though Hâl has no Dock icon.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        statusBar?.openSettings(tab: .features)
+        statusBar?.showSettings()
+        return false
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { MarkdownWindows.shared.open(url) }
+    }
+
+    func application(_ sender: NSApplication, openFile filename: String) -> Bool {
+        let url = URL(fileURLWithPath: filename)
+        guard MarkdownParser.isMarkdownFile(url) else { return false }
+        MarkdownWindows.shared.open(url)
         return true
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        MarkdownWindows.shared.confirmQuit() ? .terminateNow : .terminateCancel
     }
 
     func applicationWillTerminate(_ notification: Notification) {

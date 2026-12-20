@@ -23,6 +23,7 @@ extension SettingsTab {
         case .homebrew: return L("Paketlerini ve güncellemelerini yönet.", "Manage packages and their updates.")
         case .mixer: return L("Uygulamaların sesini ayrı ayrı ayarla.", "Adjust volume separately for each app.")
         case .updates: return L("Mac’indeki uygulamaların güncellemelerini denetle.", "Check updates for apps on your Mac.")
+        case .markdown: return L("Markdown dosyalarını görüntüle, istersen düzenle.", "View Markdown files, and edit them when you want.")
         case .about: return L("Sürüm, veri kaynakları ve tanılama.", "Version, data sources and diagnostics.")
         case .changelog: return L("Hâl’deki son değişiklikler.", "The latest changes in Hâl.")
         }
@@ -103,7 +104,7 @@ struct FeatureHubView: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L("Her zaman elinin altında", "Always within reach")).font(.headline)
-                    Text(L("Ses, uyanık tutma, indirici, portlar, Homebrew ve güncellemeler Araçlar ve Çalışma bölümlerinde. Yalnızca açtığında yüklenirler.", "Sound, keep awake, downloader, ports, Homebrew and updates are in the Work and Tools sections. Their panels load when opened."))
+                    Text(L("Ses, uyanık tutma, indirici, portlar, Homebrew, güncellemeler ve Markdown Araçlar ve Çalışma bölümlerinde. Yalnızca açtığında yüklenirler.", "Sound, keep awake, downloader, ports, Homebrew, updates and Markdown are in the Work and Tools sections. Their panels load when opened."))
                         .font(.callout).foregroundStyle(.secondary)
                     Button(L("Panel düzenini değiştir", "Customize panel layout")) { onSettings(.appearance) }
                 }.hubCard()
