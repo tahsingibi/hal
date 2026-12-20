@@ -12,7 +12,13 @@ final class MarkdownFile: ObservableObject {
     @Published private var savedText: String
     private var hasBOM = false
     var isLauncher: Bool { url == nil && text.isEmpty && !editing }
-    weak var window: NSWindow?
+    weak var window: MarkdownWindow?
+    @Published private(set) var zoom = 100
+    static let zoomRange = 50...300
+
+    func setZoom(_ percent: Int) {
+        zoom = min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, percent))
+    }
 
     var dirty: Bool { text != savedText }
 
@@ -61,16 +67,36 @@ final class MarkdownFile: ObservableObject {
 }
 
 @MainActor
+final class MarkdownWindow: HalWorkspaceWindow {
+    weak var file: MarkdownFile?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        guard event.type == .keyDown, let file, !file.isLauncher,
+              flags == .command || flags == [.command, .shift] else {
+            return super.performKeyEquivalent(with: event)
+        }
+        switch event.characters {
+        case "+", "=": file.setZoom(file.zoom + 10)
+        case "-", "−": file.setZoom(file.zoom - 10)
+        case "0": file.setZoom(100)
+        default: return super.performKeyEquivalent(with: event)
+        }
+        return true
+    }
+}
+
+@MainActor
 final class MarkdownWindows: NSObject, NSWindowDelegate {
     static let shared = MarkdownWindows()
 
     private var files: [ObjectIdentifier: MarkdownFile] = [:]
-    private var byPath: [String: NSWindow] = [:]
+    private var byPath: [String: MarkdownWindow] = [:]
 
     func openNew() {
         if let file = files.values.first(where: { $0.isLauncher }),
            let window = file.window {
-            show(window)
+            window.present()
             return
         }
         present(MarkdownFile())
@@ -86,7 +112,7 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
         let url = url.standardizedFileURL
         guard MarkdownParser.isMarkdownFile(url), !url.hasDirectoryPath else { return }
         if let window = byPath[url.path] {
-            show(window)
+            window.present()
             return
         }
         let file = MarkdownFile()
@@ -162,7 +188,7 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
     func confirmQuit() -> Bool {
         for file in Array(files.values) where file.dirty {
             guard let window = file.window else { continue }
-            show(window)
+            window.present()
             if !windowShouldClose(window) { return false }
         }
         return true
@@ -194,7 +220,8 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
 
     private func present(_ file: MarkdownFile) {
         let controller = NSHostingController(rootView: MarkdownEditorView(file: file))
-        let window = NSWindow(contentViewController: controller)
+        let window = MarkdownWindow(contentViewController: controller)
+        window.file = file
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 860, height: 640))
         window.minSize = NSSize(width: 560, height: 420)
@@ -208,13 +235,13 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
         let id = ObjectIdentifier(window)
         files[id] = file
         if let path = file.url?.path { byPath[path] = window }
-        show(window)
+        window.present()
     }
 
     private func replace(_ file: MarkdownFile, with url: URL) {
         guard MarkdownParser.isMarkdownFile(url) else { return }
         if let existing = byPath[url.standardizedFileURL.path] {
-            show(existing)
+            existing.present()
             return
         }
         let previous = file.url?.path
@@ -231,7 +258,7 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
     private func write(_ file: MarkdownFile, to url: URL) -> Bool {
         do {
             if let existing = byPath[url.standardizedFileURL.path], existing !== file.window {
-                show(existing)
+                existing.present()
                 let alert = NSAlert()
                 alert.messageText = L("Bu dosya başka bir Hâl penceresinde açık.", "This file is open in another Hâl window.")
                 alert.runModal()
@@ -249,11 +276,6 @@ final class MarkdownWindows: NSObject, NSWindowDelegate {
         }
         if let path = file.url?.path, let window = file.window { byPath[path] = window }
         return true
-    }
-
-    private func show(_ window: NSWindow) {
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
     }
 
     private func showError(_ title: String, _ name: String, _ error: Error) {
@@ -348,6 +370,9 @@ struct MarkdownSettingsPage: View {
                 Text(L("⌘O Aç   ·   ⌘N Yeni   ·   ⌘E Görüntüle / Düzenle   ·   ⌘S Kaydet",
                        "⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save"))
                     .font(.callout).foregroundStyle(.secondary)
+                Text(L("⌘+ Yakınlaştır   ·   ⌘− Uzaklaştır   ·   ⌘0 Gerçek boyut",
+                       "⌘+ Zoom in   ·   ⌘− Zoom out   ·   ⌘0 Actual size"))
+                    .font(.callout).foregroundStyle(.secondary)
             }
         }
     }
@@ -355,18 +380,42 @@ struct MarkdownSettingsPage: View {
 
 // MARK: - Düzenleyici
 
+private struct MarkdownScale: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
+private extension EnvironmentValues {
+    var markdownScale: CGFloat {
+        get { self[MarkdownScale.self] }
+        set { self[MarkdownScale.self] = newValue }
+    }
+}
+
 private struct MarkdownEditorView: View {
     @ObservedObject var file: MarkdownFile
     @State private var blocks: [MarkdownBlock]?
     @State private var targeted = false
     @FocusState private var editorFocused: Bool
+    @GestureState private var pinch: CGFloat = 1
+    private var percent: Int {
+        min(MarkdownFile.zoomRange.upperBound, max(MarkdownFile.zoomRange.lowerBound, Int((CGFloat(file.zoom) * pinch).rounded())))
+    }
+    private var scale: CGFloat { CGFloat(percent) / 100 }
 
     var body: some View {
         VStack(spacing: 0) {
             bar
             Divider()
             document
+                .environment(\.markdownScale, scale)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .simultaneousGesture(MagnifyGesture()
+                    .updating($pinch) { value, state, _ in state = value.magnification }
+                    .onEnded { value in
+                        if !file.isLauncher {
+                            file.setZoom(Int((CGFloat(file.zoom) * value.magnification).rounded()))
+                        }
+                    })
         }
         .background(Color(nsColor: .textBackgroundColor))
         .overlay {
@@ -405,7 +454,7 @@ private struct MarkdownEditorView: View {
         Group {
             if file.editing {
                 TextEditor(text: $file.text)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.system(size: 13 * scale, design: .monospaced))
                     .scrollContentBackground(.hidden)
                     .focused($editorFocused)
                     .padding(16)
@@ -427,7 +476,7 @@ private struct MarkdownEditorView: View {
                         .textSelection(.enabled)
                         .padding(.horizontal, 32)
                         .padding(.vertical, 28)
-                        .frame(maxWidth: 760, alignment: .leading)
+                        .frame(maxWidth: 760 * max(1, scale), alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .top)
                     }
                     .environment(\.openURL, OpenURLAction { url in
@@ -489,11 +538,15 @@ private struct MarkdownEditorView: View {
             .accessibilityLabel(L("Farklı kaydet…", "Save As…"))
             .disabled(file.isLauncher)
             .help(L("Farklı kaydet…", "Save As…"))
-            Text(file.url?.path ?? (file.dirty ? L("Kaydedilmemiş", "Not saved") : ""))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            ViewThatFits(in: .horizontal) {
+                Text(file.url?.path ?? (file.dirty ? L("Kaydedilmemiş", "Not saved") : ""))
+                Text(file.url?.lastPathComponent ?? "")
+                Color.clear.frame(width: 0, height: 1)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .help(file.url?.path ?? "")
             Spacer(minLength: 8)
             if file.url != nil && !file.editing {
                 MarkdownDefaultButton(showStatus: false)
@@ -501,12 +554,33 @@ private struct MarkdownEditorView: View {
                     .buttonStyle(.link)
                     .fixedSize()
             }
+            if !file.isLauncher {
+                HStack(spacing: 4) {
+                    Button { file.setZoom(file.zoom - 10) } label: {
+                        Image(systemName: "minus").frame(width: 20, height: 22)
+                    }
+                    .disabled(file.zoom == MarkdownFile.zoomRange.lowerBound)
+                    .help(L("Uzaklaştır", "Zoom out") + " (⌘−)")
+                    .accessibilityLabel(L("Uzaklaştır", "Zoom out"))
+                    Button { file.setZoom(100) } label: {
+                        Text("\(percent)%").monospacedDigit().frame(width: 46)
+                    }
+                    .help(L("Gerçek boyut", "Actual size") + " (⌘0)")
+                    Button { file.setZoom(file.zoom + 10) } label: {
+                        Image(systemName: "plus").frame(width: 20, height: 22)
+                    }
+                    .disabled(file.zoom == MarkdownFile.zoomRange.upperBound)
+                    .help(L("Yakınlaştır", "Zoom in") + " (⌘+)")
+                    .accessibilityLabel(L("Yakınlaştır", "Zoom in"))
+                }
+                .fixedSize()
+            }
             Picker(L("Görünüm", "View"), selection: $file.editing) {
                 Text(L("Görüntüle", "View")).tag(false)
                 Text(L("Düzenle", "Edit")).tag(true)
             }
             .pickerStyle(.segmented)
-            .frame(width: 200)
+            .frame(width: 168)
             .labelsHidden()
             .help(L("Görüntüle / Düzenle", "View / Edit") + " (⌘E)")
         }
@@ -548,6 +622,7 @@ private struct MarkdownBlocksView: View {
 }
 
 private struct MarkdownBlockView: View {
+    @Environment(\.markdownScale) private var scale
     let block: MarkdownBlock
     let base: URL?
 
@@ -565,7 +640,7 @@ private struct MarkdownBlockView: View {
             }
             .padding(.top, level == 1 ? 2 : 10)
         case .paragraph(let inlines):
-            MarkdownInlines(inlines: inlines, base: base, font: .system(size: 14))
+            MarkdownInlines(inlines: inlines, base: base, font: .system(size: 14 * scale))
         case .code(let language, let text):
             MarkdownCodeBlock(language: language, text: text)
         case .quote(let blocks):
@@ -588,17 +663,18 @@ private struct MarkdownBlockView: View {
 
     private func headingFont(_ level: Int) -> Font {
         switch level {
-        case 1: return .system(size: 28, weight: .semibold)
-        case 2: return .system(size: 22, weight: .semibold)
-        case 3: return .system(size: 18, weight: .semibold)
-        case 4: return .system(size: 16, weight: .semibold)
-        case 5: return .system(size: 14, weight: .semibold)
-        default: return .system(size: 13, weight: .medium)
+        case 1: return .system(size: 28 * scale, weight: .semibold)
+        case 2: return .system(size: 22 * scale, weight: .semibold)
+        case 3: return .system(size: 18 * scale, weight: .semibold)
+        case 4: return .system(size: 16 * scale, weight: .semibold)
+        case 5: return .system(size: 14 * scale, weight: .semibold)
+        default: return .system(size: 13 * scale, weight: .medium)
         }
     }
 }
 
 private struct MarkdownListView: View {
+    @Environment(\.markdownScale) private var scale
     let ordered: Bool
     let start: Int
     let items: [MarkdownItem]
@@ -609,7 +685,7 @@ private struct MarkdownListView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     marker(index, item)
-                        .frame(minWidth: 22, alignment: .trailing)
+                        .frame(minWidth: 22 * scale, alignment: .trailing)
                     MarkdownBlocksView(blocks: item.blocks, base: base)
                 }
             }
@@ -620,22 +696,23 @@ private struct MarkdownListView: View {
     private func marker(_ index: Int, _ item: MarkdownItem) -> some View {
         if let checked = item.checked {
             Image(systemName: checked ? "checkmark.square.fill" : "square")
-                .font(.system(size: 13))
+                .font(.system(size: 13 * scale))
                 .foregroundStyle(checked ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
         } else if ordered {
             Text("\(start + index).")
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: 14 * scale, weight: .medium))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
         } else {
             Text("•")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 16 * scale, weight: .bold))
                 .foregroundStyle(.secondary)
         }
     }
 }
 
 private struct MarkdownCodeBlock: View {
+    @Environment(\.markdownScale) private var scale
     let language: String?
     let text: String
     @State private var copied = false
@@ -645,7 +722,7 @@ private struct MarkdownCodeBlock: View {
             HStack {
                 if let language, !language.isEmpty {
                     Text(language)
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .font(.system(size: 11 * scale, weight: .medium, design: .monospaced))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -655,7 +732,7 @@ private struct MarkdownCodeBlock: View {
                     copied = true
                 } label: {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 11 * scale, weight: .medium))
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
@@ -671,7 +748,7 @@ private struct MarkdownCodeBlock: View {
             .padding(.top, 6)
             ScrollView(.horizontal) {
                 Text(text)
-                    .font(.system(size: 12.5, design: .monospaced))
+                    .font(.system(size: 12.5 * scale, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 12)
@@ -685,6 +762,7 @@ private struct MarkdownCodeBlock: View {
 }
 
 private struct MarkdownTableView: View {
+    @Environment(\.markdownScale) private var scale
     let table: MarkdownTable
     let base: URL?
 
@@ -713,8 +791,8 @@ private struct MarkdownTableView: View {
 
     private func cellView(_ cell: [MarkdownInline], index: Int, header: Bool) -> some View {
         let align = index < table.alignments.count ? table.alignments[index] : .left
-        return MarkdownInlines(inlines: cell, base: base, font: .system(size: 13, weight: header ? .semibold : .regular))
-            .frame(minWidth: 88, maxWidth: .infinity, alignment: align.guide)
+        return MarkdownInlines(inlines: cell, base: base, font: .system(size: 13 * scale, weight: header ? .semibold : .regular))
+            .frame(minWidth: 88 * scale, maxWidth: .infinity, alignment: align.guide)
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .multilineTextAlignment(align.text)
@@ -740,6 +818,7 @@ private extension MarkdownAlign {
 }
 
 private struct MarkdownImageView: View {
+    @Environment(\.markdownScale) private var scale
     let alt: String
     let destination: String
     let base: URL?
@@ -753,7 +832,7 @@ private struct MarkdownImageView: View {
                     .resizable()
                     .accessibilityLabel(alt)
                     .scaledToFit()
-                    .frame(maxWidth: 680, maxHeight: 420)
+                    .frame(maxWidth: 680 * scale, maxHeight: 420 * scale)
             } else if let url, url.scheme == "http" || url.scheme == "https" {
                 if requested != url {
                     Button { requested = url } label: {
@@ -764,7 +843,7 @@ private struct MarkdownImageView: View {
                     AsyncImage(url: url) { phase in
                         switch phase {
                         case .success(let image):
-                            image.resizable().scaledToFit().frame(maxWidth: 680, maxHeight: 420)
+                            image.resizable().scaledToFit().frame(maxWidth: 680 * scale, maxHeight: 420 * scale)
                         case .failure:
                             placeholder
                         default:
@@ -794,6 +873,7 @@ private enum InlinePart {
 }
 
 private struct MarkdownInlines: View {
+    @Environment(\.markdownScale) private var scale
     let inlines: [MarkdownInline]
     let base: URL?
     var font: Font
@@ -803,9 +883,9 @@ private struct MarkdownInlines: View {
         if parts.isEmpty {
             EmptyView()
         } else if parts.count == 1, case .text(let items) = parts[0] {
-            Text(MarkdownText.attributed(items, base: base))
+            Text(MarkdownText(scale: scale).attributed(items, base: base))
                 .font(font)
-                .lineSpacing(3)
+                .lineSpacing(3 * scale)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
@@ -813,9 +893,9 @@ private struct MarkdownInlines: View {
                 ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                     switch part {
                     case .text(let items) where !items.isEmpty:
-                        Text(MarkdownText.attributed(items, base: base))
+                        Text(MarkdownText(scale: scale).attributed(items, base: base))
                             .font(font)
-                            .lineSpacing(3)
+                            .lineSpacing(3 * scale)
                             .fixedSize(horizontal: false, vertical: true)
                     case .image(let alt, let destination):
                         MarkdownImageView(alt: alt, destination: destination, base: base)
@@ -850,8 +930,9 @@ private struct MarkdownInlines: View {
     }
 }
 
-private enum MarkdownText {
-    static func attributed(_ inlines: [MarkdownInline], base: URL?) -> AttributedString {
+private struct MarkdownText {
+    let scale: CGFloat
+    func attributed(_ inlines: [MarkdownInline], base: URL?) -> AttributedString {
         var result = AttributedString()
         for inline in inlines {
             result += piece(inline, base: base)
@@ -859,13 +940,13 @@ private enum MarkdownText {
         return result
     }
 
-    private static func piece(_ inline: MarkdownInline, base: URL?) -> AttributedString {
+    private func piece(_ inline: MarkdownInline, base: URL?) -> AttributedString {
         switch inline {
         case .text(let text):
             return AttributedString(text)
         case .code(let text):
             var value = AttributedString(text)
-            value.font = .system(size: 12, design: .monospaced)
+            value.font = .system(size: 12 * scale, design: .monospaced)
             value.inlinePresentationIntent = .code
             return value
         case .strong(let inner):
@@ -893,7 +974,7 @@ private enum MarkdownText {
         }
     }
 
-    private static func merge(_ value: inout AttributedString, _ intent: InlinePresentationIntent) {
+    private func merge(_ value: inout AttributedString, _ intent: InlinePresentationIntent) {
         for run in value.runs {
             var current = run.inlinePresentationIntent ?? []
             current.formUnion(intent)

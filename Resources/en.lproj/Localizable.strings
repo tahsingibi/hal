@@ -92,6 +92,7 @@
 "Accessibility permission needed" = "Accessibility permission needed";
 "Active window display" = "Active window display";
 "Activity log" = "Activity log";
+"Actual size" = "Actual size";
 "Adapter" = "Adapter";
 "Add" = "Add";
 "Add application…" = "Add application…";
@@ -918,6 +919,8 @@
 "Your name" = "Your name";
 "Your preferences are kept. Turn it on to show it in the panel again." = "Your preferences are kept. Turn it on to show it in the panel again.";
 "Your usage doesn’t need a reset yet" = "Your usage doesn’t need a reset yet";
+"Zoom in" = "Zoom in";
+"Zoom out" = "Zoom out";
 "all AI" = "all AI";
 "app" = "app";
 "brew exited with code %1$d." = "brew exited with code %1$d.";
@@ -967,4 +970,5 @@
 "yt-dlp exited with code %1$d" = "yt-dlp exited with code %1$d";
 "yt-dlp is missing" = "yt-dlp is missing";
 "yt-dlp not found." = "yt-dlp not found.";
+"⌘+ Zoom in   ·   ⌘− Zoom out   ·   ⌘0 Actual size" = "⌘+ Zoom in   ·   ⌘− Zoom out   ·   ⌘0 Actual size";
 "⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save" = "⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save";

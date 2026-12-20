@@ -69,7 +69,13 @@ Başlıklar, tablolar, görev listeleri, alıntılar, kod blokları ve bağlant�
 Finder’da tek bir dosya için **Birlikte Aç › Hâl** seçeneğini kullan. Tüm .md dosyaları için
 **Ayarlar › Markdown › .md için varsayılan yap** düğmesine bas ve macOS sorarsa onayla.
 
-Ayarlar açıkken ⌘Tab ile Hâl’e dönebilirsin. Ayarlar’ı kapatınca Hâl Dock’tan kalkar ve menü çubuğunda çalışır.
+Okurken ve düzenlerken **⌘+** ve **⌘−** ile %50–300 arasında yakınlaştır. İzleme dörtgeninde iki parmağını
+açıp kapatabilir veya araç çubuğundaki düğmeleri kullanabilirsin. Yüzdeye tıklayınca ya da **⌘0** ile
+%100’e dönersin. Her pencerenin yakınlaştırma düzeyi ayrı tutulur.
+
+Ayarlar veya Markdown açıkken ⌘Tab ile Hâl’e dönebilirsin. Son pencere kapanınca Hâl Dock’tan kalkar
+ve menü çubuğunda çalışır. 1.4.1’den itibaren güncelleme notları Hâl’de seçilen dili izler.
+Sparkle’ın sistem düğmeleri için Hâl’i yeniden açman gerekebilir.
 
 <details>
 <summary><b>Modüller</b></summary>
@@ -141,15 +147,16 @@ kimliği Türkçe karaktersiz: `Hal.app`, `dev.sungur.Hal`.
 **Sürüm yayınlamak:** `Info.plist`'te `CFBundleShortVersionString`'i ve `CFBundleVersion`'ı artır,
 `Sources/Changelog.swift`'e notları ekle. `./build.sh --dmg` ile DMG'yi, DMG'deki uygulamadan Sparkle zip'ini
 üret; zip'i `.build/sparkle/bin/sign_update --account Hal` ile imzala ve imzayı `appcast.xml`'e yaz.
-`vX.Y.Z` etiketli release'e DMG, SHA-256 ve zip'i ekle. Uygulama güncellemeyi
-`raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`'den okur; web sitesi her zaman son release'in
-DMG'sini indirir.
+`vX.Y.Z` etiketli release'e DMG, SHA-256 ve zip'i ekle. Yayından önce `./scripts/localize-appcast.sh` ile
+`appcast-tr.xml` ve `appcast-en.xml` dosyalarını üret. Üç akışı birlikte gönder. Eski sürümler
+`appcast.xml` kullanır. Web sitesi her zaman son sürümün DMG’sini indirir.
 
 <details>
 <summary><b>Sürüm notları</b></summary>
 
 Tamamı uygulamadaki Ayarlar › Yenilikler sayfasında ve [Releases](https://github.com/tahsingibi/hal/releases)'ta.
 
+- **1.4.1** · Markdown’da yakınlaştırma ve ⌘Tab desteği, uygulama diline göre güncelleme notları.
 - **1.4.0** · Markdown görüntüleyici ve editör, .md için varsayılan uygulama seçimi ve Ayarlar açıkken ⌘Tab desteği.
 - **1.3.2:** Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler.
 - **1.3.1:** Menü çubuğu öğesi sabit genişlikte; sıra vakit · ajan noktası · kota. Hakkında'da destek kartı ve bağlantılar.

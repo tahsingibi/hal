@@ -10,6 +10,7 @@ final class AppStore: ObservableObject {
             let languageChanged = oldValue.language != settings.language
             persist()
             if languageChanged {
+                Language.syncBundleLanguage(settings.language)
                 Task { await refresh() }
             }
             if oldValue.switcher != settings.switcher { WindowSwitcher.shared.apply(settings.switcher) }
@@ -89,6 +90,7 @@ final class AppStore: ObservableObject {
             self.settings.school = 0
             UserDefaults.standard.set(true, forKey: "hal.migrated.asr.tr")
         }
+        Language.syncBundleLanguage(settings.language)
         Language.apply(settings.language)
         WakeController.shared.onPatch = { [weak self] body in
             guard let self else { return }

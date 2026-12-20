@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+    <channel>
+        <title>Hâl</title>
+        <link>https://github.com/tahsingibi/hal</link>
+        <description>Hâl updates</description>
+        <language>en</language>
+        <item>
+            <title>1.4.1</title>
+            <pubDate>Sun, 20 Dec 2026 03:10:05 +0300</pubDate>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;ul&gt;
+          &lt;li&gt;Zoom in or out in Markdown with ⌘+ and ⌘− or pinch on the trackpad. Press ⌘0 to reset.&lt;/li&gt;
+          &lt;li&gt;Use ⌘Tab to return to Hâl while Settings or Markdown is open. Close the last window to return to menu bar mode.&lt;/li&gt;
+          &lt;li&gt;Future update notes follow the language selected in Hâl.&lt;/li&gt;
+        &lt;/ul&gt;</description>
+            <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.4.1/Hal-1.4.1.zip" sparkle:edSignature="mzHYd64YSopZl1/ncAN4GSPMbEZ335FkZ0dt2BBrvD969TzDQ/f/Rz5cG8Chxd3zqbbwcc+lEFcjPhCi2qrLCQ==" length="6727986" sparkle:version="9" sparkle:shortVersionString="1.4.1" type="application/octet-stream"/>
+        </item>
+    </channel>
+</rss>

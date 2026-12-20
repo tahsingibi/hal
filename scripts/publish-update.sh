@@ -45,6 +45,6 @@ fi
 echo "Zip: $ZIP"
 echo "İmzayı appcast.xml içindeki enclosure'a yaz. Zip adresini GitHub Release'e bağla:"
 echo "  https://github.com/tahsingibi/hal/releases/download/v${VERSION}/Hal-${VERSION}.zip"
-echo "appcast.xml dosyasını main'e commit edip gönder. Uygulama şu adresten okur:"
+echo "./scripts/localize-appcast.sh çalıştır ve üç appcast XML dosyasını birlikte gönder. Eski sürümlerin adresi:"
 echo "  https://raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml"
 echo "CFBundleVersion her yayında artar. Gizli imza anahtarı login anahtarlığında, hesap adı Hal."

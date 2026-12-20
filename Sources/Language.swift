@@ -54,6 +54,25 @@ enum Language {
         }
     }
 
+    /// Sparkle's native controls use the app bundle language at launch. Keep
+    /// the override local to Hâl and restore the prior macOS setting on System.
+    static func syncBundleLanguage(_ choice: LanguageChoice, defaults: UserDefaults = .standard,
+                                   domain: String? = Bundle.main.bundleIdentifier) {
+        guard let domain else { return }
+        let backup = "hal.previousBundleLanguages"
+        let previous = defaults.stringArray(forKey: backup)
+        if choice == .system {
+            guard let previous else { return }
+            if previous.isEmpty { defaults.removeObject(forKey: "AppleLanguages") }
+            else { defaults.set(previous, forKey: "AppleLanguages") }
+            defaults.removeObject(forKey: backup)
+        } else {
+            let current = defaults.persistentDomain(forName: domain)?["AppleLanguages"] as? [String] ?? []
+            if previous == nil { defaults.set(current, forKey: backup) }
+            if current != [choice.rawValue] { defaults.set([choice.rawValue], forKey: "AppleLanguages") }
+        }
+    }
+
     static var isEnglish: Bool { resolved == .en }
 
     static var locale: Locale {

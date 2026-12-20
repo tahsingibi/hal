@@ -26,6 +26,20 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.4.1",
+            date: "2026-12-20",
+            notesTR: [
+                "Markdown’da ⌘+ ve ⌘− ile yakınlaştır veya uzaklaştır. ⌘0 ile gerçek boyuta dön. İzleme dörtgeninde iki parmağını açıp kapatabilirsin.",
+                "Ayarlar veya Markdown açıkken Hâl’e ⌘Tab ile dön. Son pencereyi kapatınca Hâl menü çubuğunda kalır.",
+                "Bundan sonraki güncelleme notları Hâl’de seçtiğin dilde gösterilir."
+            ],
+            notesEN: [
+                "Zoom in or out in Markdown with ⌘+ and ⌘− or pinch on the trackpad. Press ⌘0 to reset.",
+                "Use ⌘Tab to return to Hâl while Settings or Markdown is open. Close the last window to return to menu bar mode.",
+                "Future update notes follow the language selected in Hâl."
+            ]
+        ),
+        Release(
             version: "1.4.0",
             date: "2026-12-20",
             notesTR: [

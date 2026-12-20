@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminationSignal.setEventHandler { NSApp.terminate(nil) }
         terminationSignal.resume()
         self.terminationSignal = terminationSignal
-        NSApp.setActivationPolicy(.accessory)
+        if !HalWorkspaceWindow.hasOpenWindows { NSApp.setActivationPolicy(.accessory) }
         store.applyPersistedModes()
         statusBar = StatusBarController(store: store)
         statusBar?.showWelcomeIfNeeded()
@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening the .app again should offer a window even though Hâl has no Dock icon.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if HalWorkspaceWindow.hasOpenWindows { return true }
         statusBar?.showSettings()
         return false
     }

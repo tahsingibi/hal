@@ -1,5 +1,6 @@
 import Foundation
 import AppKit
+import Sparkle
 
 /// Run using scripts/verify-settings.sh; never opens AppStore or touches user preferences.
 @main
@@ -32,6 +33,11 @@ struct SettingsLocalizationTests {
         precondition(!MarkdownParser.isMarkdownFile(temp.appendingPathComponent("notes.txt")))
         precondition(MarkdownParser.resolve("claude.md", base: url)?.path == other.path)
         let file = MarkdownFile()
+        file.setZoom(5)
+        precondition(file.zoom == 50 && !file.dirty)
+        file.setZoom(400)
+        precondition(file.zoom == 300 && MarkdownFile().zoom == 100)
+        file.setZoom(100)
         let original = "\u{feff}## Başlık\r\n"
         try Data(original.utf8).write(to: url)
         try file.load(url)
@@ -139,6 +145,24 @@ struct SettingsLocalizationTests {
         options.includeBrew = false; options.intervalDays = 7
         let restoredOptions = try decoder.decode(UpdateOptions.self, from: JSONEncoder().encode(options))
         precondition(restoredOptions == options)
+
+        // Check the same appcast with opposite language preferences without touching user settings.
+        let domain = "dev.sungur.hal.tests." + UUID().uuidString
+        let prefs = UserDefaults(suiteName: domain)!
+        defer { prefs.removePersistentDomain(forName: domain) }
+        prefs.set(["de"], forKey: "AppleLanguages")
+        let delegate = UpdateFeed()
+        let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: delegate, userDriverDelegate: nil)
+        for choice in [LanguageChoice.en, .tr, .en] {
+            Language.syncBundleLanguage(choice, defaults: prefs, domain: domain)
+            precondition(prefs.stringArray(forKey: "AppleLanguages") == [choice.rawValue])
+            Language.apply(choice)
+            let feed = controller.updater.feedURL
+            precondition(feed?.absoluteString == "https://raw.githubusercontent.com/tahsingibi/hal/main/appcast-\(choice.rawValue).xml")
+        }
+        Language.syncBundleLanguage(.system, defaults: prefs, domain: domain)
+        precondition(prefs.stringArray(forKey: "AppleLanguages") == ["de"])
+        print("PASS: per-language update feeds and native language restoration")
 
         // Both languages must come from packaged native catalogs, including
         // English keys with distinct Turkish meanings in different contexts.

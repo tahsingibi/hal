@@ -6,12 +6,31 @@
     <description>Hâl güncellemeleri</description>
     <language>tr</language>
     <item>
+      <title>1.4.1</title>
+      <pubDate>Sun, 20 Dec 2026 03:10:05 +0300</pubDate>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <p lang="en"><b>English</b><br>Zoom in Markdown with ⌘+, ⌘− and ⌘0 or pinch on the trackpad. Use ⌘Tab while Markdown or Settings is open. Future update notes follow your language in Hâl.</p>
+        <p lang="tr"><b>Türkçe</b><br>Markdown’da ⌘+, ⌘− ve ⌘0 ile veya izleme dörtgeniyle boyutu değiştir. Markdown veya Ayarlar açıkken ⌘Tab ile Hâl’e dön. Sonraki güncelleme notları Hâl’de seçtiğin dilde görünür.</p>
+      ]]></description>
+      <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.4.1/Hal-1.4.1.zip" sparkle:edSignature="mzHYd64YSopZl1/ncAN4GSPMbEZ335FkZ0dt2BBrvD969TzDQ/f/Rz5cG8Chxd3zqbbwcc+lEFcjPhCi2qrLCQ==" length="6727986" sparkle:version="9" sparkle:shortVersionString="1.4.1" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.4.0</title>
       <pubDate>Sun, 20 Dec 2026 02:59:45 +0300</pubDate>
       <sparkle:version>8</sparkle:version>
       <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[
+      <description xml:lang="en"><![CDATA[
+        <ul>
+          <li>Open .md files in Tools › Markdown. Press ⌘E to edit and ⌘S to save.</li>
+          <li>Set Hâl as the default for .md files in Settings › Markdown.</li>
+          <li>Use ⌘Tab to return to Hâl while Settings is open.</li>
+        </ul>
+      ]]></description>
+      <description xml:lang="tr"><![CDATA[
         <ul>
           <li>Araçlar › Markdown ile .md dosyalarını oku, ⌘E ile düzenle ve ⌘S ile kaydet.</li>
           <li>Ayarlar › Markdown’dan Hâl’i tüm .md dosyaları için varsayılan uygulama yapabilirsin.</li>

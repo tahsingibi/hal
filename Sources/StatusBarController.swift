@@ -20,7 +20,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     private let store: AppStore
     private var extras: [Extra] = []
     private var popover = NSPopover()
-    private var settingsWindow: HalSettingsWindow?
+    private var settingsWindow: HalWorkspaceWindow?
     private var welcomeWindow: NSWindow?
     private var downloaderWindow: NSWindow?
     private var portsWindow: NSWindow?
@@ -55,7 +55,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     }
 
     func showSettings() {
-        if let settingsWindow { settingsWindow.presentSettings() }
+        if let settingsWindow { settingsWindow.present() }
         else { openSettings() }
     }
 
@@ -68,12 +68,12 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
                 )
                 settingsTab = tab
             }
-            settingsWindow.presentSettings()
+            settingsWindow.present()
             return
         }
         settingsTab = tab
         let controller = NSHostingController(rootView: SettingsView(initialTab: tab).environmentObject(store))
-        let window = HalSettingsWindow(contentViewController: controller)
+        let window = HalWorkspaceWindow(contentViewController: controller)
         window.title = L("Hâl Ayarları", "Hâl Settings")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.setContentSize(NSSize(width: 1020, height: 760))
@@ -81,7 +81,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         window.center()
         window.isReleasedWhenClosed = false
         settingsWindow = window
-        window.presentSettings()
+        window.present()
     }
 
     /// First launch only. Someone updating from an earlier version already
@@ -778,24 +778,5 @@ enum MenuBarRenderer {
         canvas.unlockFocus()
         canvas.isTemplate = true
         return canvas
-    }
-}
-
-// Hâl participates in the system app switcher while Settings is open.
-// Miniaturizing or switching apps does not close the window.
-@MainActor
-final class HalSettingsWindow: NSWindow {
-    func presentSettings() {
-        if NSApp.activationPolicy() != .regular {
-            NSApp.setActivationPolicy(.regular)
-        }
-        if isMiniaturized { deminiaturize(nil) }
-        makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
-    override func close() {
-        super.close()
-        NSApp.setActivationPolicy(.accessory)
     }
 }

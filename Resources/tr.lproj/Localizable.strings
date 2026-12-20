@@ -92,6 +92,7 @@
 "Accessibility permission needed" = "Erişilebilirlik izni gerekli";
 "Active window display" = "Etkin pencerenin ekranı";
 "Activity log" = "İşlem geçmişi";
+"Actual size" = "Gerçek boyut";
 "Adapter" = "Adaptör";
 "Add" = "Ekle";
 "Add application…" = "Uygulama ekle…";
@@ -918,6 +919,8 @@
 "Your name" = "Adın";
 "Your preferences are kept. Turn it on to show it in the panel again." = "Tercihlerin korunuyor. Açınca panelde yeniden görünür.";
 "Your usage doesn’t need a reset yet" = "Kullanımın henüz sıfırlama gerektirmiyor";
+"Zoom in" = "Yakınlaştır";
+"Zoom out" = "Uzaklaştır";
 "all AI" = "tüm yapay zekâlar";
 "app" = "uygulama";
 "brew exited with code %1$d." = "brew %1$d koduyla çıktı.";
@@ -967,4 +970,5 @@
 "yt-dlp exited with code %1$d" = "yt-dlp %1$d koduyla çıktı";
 "yt-dlp is missing" = "yt-dlp yok";
 "yt-dlp not found." = "yt-dlp bulunamadı.";
+"⌘+ Zoom in   ·   ⌘− Zoom out   ·   ⌘0 Actual size" = "⌘+ Yakınlaştır   ·   ⌘− Uzaklaştır   ·   ⌘0 Gerçek boyut";
 "⌘O Open   ·   ⌘N New   ·   ⌘E View / Edit   ·   ⌘S Save" = "⌘O Aç   ·   ⌘N Yeni   ·   ⌘E Görüntüle / Düzenle   ·   ⌘S Kaydet";

@@ -70,7 +70,11 @@ Press ⌘N for a new document, ⌘S to save or ⇧⌘S to save a copy under anot
 In Finder, choose **Open With › Hâl** for a single file. For all .md files, choose
 **Settings › Markdown › Set as default for .md** and confirm if macOS asks.
 
-Use ⌘Tab to return to Hâl while Settings is open. Close Settings and Hâl leaves the Dock and stays in the menu bar.
+Zoom from 50% to 300% with **⌘+** and **⌘−**, the toolbar controls or a trackpad pinch.
+Click the percentage or press **⌘0** to reset. Each window keeps its own zoom level across reading and editing.
+
+Use ⌘Tab to return to Hâl while Settings or Markdown is open. Close the last window to return to menu bar mode.
+Starting with 1.4.1, release notes follow the language selected in Hâl. Sparkle’s system buttons may need a relaunch.
 
 <details>
 <summary><b>Modules</b></summary>
@@ -142,14 +146,16 @@ plain ASCII: `Hal.app`, `dev.sungur.Hal`.
 **Releasing:** bump `CFBundleShortVersionString` and `CFBundleVersion` in `Info.plist` and add notes to
 `Sources/Changelog.swift`. Build the DMG with `./build.sh --dmg` and the Sparkle zip from the app inside it;
 sign the zip with `.build/sparkle/bin/sign_update --account Hal` and write the signature to `appcast.xml`.
-Attach the DMG, SHA-256 and zip to a `vX.Y.Z` release. The app reads updates from
-`raw.githubusercontent.com/tahsingibi/hal/main/appcast.xml`; the website always downloads the latest DMG.
+Attach the DMG, SHA-256 and zip to a `vX.Y.Z` release. Before publishing, run `./scripts/localize-appcast.sh` to generate
+`appcast-tr.xml` and `appcast-en.xml`. Commit all three feeds together. Older clients use
+`appcast.xml`. The website always downloads the latest DMG.
 
 <details>
 <summary><b>Release notes</b></summary>
 
 The full list is in Settings › What's New and on [Releases](https://github.com/tahsingibi/hal/releases).
 
+- **1.4.1** · Markdown zoom, ⌘Tab access to Markdown windows and release notes in the selected app language.
 - **1.4.0** · Markdown viewer and editor, a default app option for .md files and ⌘Tab support while Settings is open.
 - **1.3.2:** The window switcher checks keyboard listener availability before taking over macOS shortcuts.
 - **1.3.1:** Fixed-width menu bar item; order is prayer time · agent dot · quota. Support card and links in About.
