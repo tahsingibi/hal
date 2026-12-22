@@ -6,6 +6,18 @@
     <description>Hâl güncellemeleri</description>
     <language>tr</language>
     <item>
+      <title>1.5.0</title>
+      <pubDate>Tue, 22 Dec 2026 19:50:33 +0300</pubDate>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <p lang="en"><b>English</b><br>New provider in Quotas: Google Antigravity. See how much of the weekly limit you have used and when it renews. Turn it on in Settings › Quotas.</p>
+        <p lang="tr"><b>Türkçe</b><br>Kotalar’da yeni sağlayıcı: Google Antigravity. Haftalık limitin ne kadarını kullandığını ve ne zaman yenileneceğini gösterir. Ayarlar › Kotalar’dan aç.</p>
+      ]]></description>
+      <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.5.0/Hal-1.5.0.zip" sparkle:edSignature="M0ENIixCmsukolx5ogIQ8v6Jimyl5pzL0QKjHc3avptj3Bfb8oyfm9/R04Bf8/RWbkbjv1hPw8pwdFr+RRFwBA==" length="6766664" sparkle:version="10" sparkle:shortVersionString="1.5.0" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.4.1</title>
       <pubDate>Sun, 20 Dec 2026 03:10:05 +0300</pubDate>
       <sparkle:version>9</sparkle:version>

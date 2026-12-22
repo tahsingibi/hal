@@ -26,7 +26,7 @@
 
 ## Features
 - **One menu bar item:** the next prayer time, agent status and quotas rotating with their logos. Its width is fixed, so it never shifts as values change.
-- **Quotas:** Claude, Codex and Grok quotas read straight from their CLIs. Plan, time to reset, Codex reset credits.
+- **Quotas:** Claude, Codex, Grok and Google Antigravity (`agy`) quotas read straight from their CLIs. Plan, time to reset, Codex reset credits.
 - **Agent sessions:** which project Claude Code and Codex are working in, for how long, and whether they're waiting on you. Click a row to bring its window forward.
 - **Personal:** Today board, week summary, day close; automatic focus tracking; prayer times and tracking; workouts, meds and supplements, water and protein; subscriptions and bills.
 - **System:** Keep awake, display brightness, per-app volume, battery and power.
@@ -83,7 +83,7 @@ Starting with 1.4.1, release notes follow the language selected in Hâl. Sparkle
 |---|---|
 | Today | Summary rows from enabled modules; click a row to open its page. Also the week summary and Day Close, which fills in the last 4 days. |
 | Focus | Counts time automatically while an app from `focusApps` is in front and the Mac isn't idle. Browser URLs are never read. |
-| Quotas | Claude (`claude` control protocol), Codex (`codex app-server`), Grok (`~/.grok/auth.json`) and custom sources. No percentage, no made-up number. |
+| Quotas | Claude (`claude` control protocol), Codex (`codex app-server`), Grok (`~/.grok/auth.json`), Antigravity (`agy usage`) and custom sources. No percentage, no made-up number. |
 | Prayer | Times from `api.aladhan.com` once a city is chosen. Mark prayers, daily count and streak. |
 | Calendar | Today's remaining events. Access is only requested through a button. |
 | Health | Workout plan and streak, med and supplement doses, water and protein. |
@@ -105,6 +105,7 @@ Hâl is not sandboxed. Markdown files are processed on your Mac. If you choose t
 | Codex quota | `codex app-server` | `auth.json`, chats |
 | Agent sessions | `~/.claude*/projects`, `~/.codex/sessions` | Prompts, replies, tool output |
 | Grok quota | `~/.grok/auth.json` | Browser cookies, management keys |
+| Antigravity quota | `agy usage --json`; checking doesn't use up quota | Google session, chats |
 | Prayer times | `api.aladhan.com`, once a city is chosen | No location permission requested |
 | Calendar | EventKit, once allowed | — |
 | Cleaning mode | Accessibility | Any key besides the Esc counter |
@@ -155,6 +156,7 @@ Attach the DMG, SHA-256 and zip to a `vX.Y.Z` release. Before publishing, run `.
 
 The full list is in Settings › What's New and on [Releases](https://github.com/tahsingibi/hal/releases).
 
+- **1.5.0** · Google Antigravity (`agy`) in Quotas: weekly usage and renewal time.
 - **1.4.1** · Markdown zoom, ⌘Tab access to Markdown windows and release notes in the selected app language.
 - **1.4.0** · Markdown viewer and editor, a default app option for .md files and ⌘Tab support while Settings is open.
 - **1.3.2:** The window switcher checks keyboard listener availability before taking over macOS shortcuts.
@@ -167,7 +169,7 @@ The full list is in Settings › What's New and on [Releases](https://github.com
 
 ## License and notes
 - [MIT](LICENSE). Sparkle ships under its own license.
-- Claude, Codex and Grok are trademarks of their owners. Hâl is an independent project, not affiliated with them.
+- Claude, Codex, Grok and Google Antigravity are trademarks of their owners. Hâl is an independent project, not affiliated with them.
 
 Made by [Tahsin Sungur](https://sungur.dev) · [@tahsingibi](https://x.com/tahsingibi). If it helps you,
 [buy me a coffee](https://buymeacoffee.com/tahsingibi).

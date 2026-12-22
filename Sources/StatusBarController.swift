@@ -227,7 +227,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             .store(in: &cancellables)
 
         store.$settings
-            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.menuBarStyle.rawValue)-\($0.menuBarShowsQuota)-\($0.menuBarShowsPrayer)-\($0.menuBarShowsAgents)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
+            .map { "\($0.language.rawValue)-\($0.menuBarVisible.joined())-\($0.disabledModules.joined())-\($0.moduleOrder.joined())-\($0.mirrorToOtherDisplays)-\($0.menuBarCollapsed)-\($0.menuBarStyle.rawValue)-\($0.menuBarShowsQuota)-\($0.menuBarShowsPrayer)-\($0.menuBarShowsAgents)-\($0.claudeEnabled)-\($0.codexEnabled)-\($0.grokEnabled)-\($0.antigravityEnabled)-\($0.customProviders.count)-\($0.countryCode)-\($0.city)" }
             .removeDuplicates()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in

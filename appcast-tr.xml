@@ -6,6 +6,19 @@
         <description>Hâl güncellemeleri</description>
         <language>tr</language>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Tue, 22 Dec 2026 19:50:33 +0300</pubDate>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;ul&gt;
+          &lt;li&gt;Kotalar’da yeni sağlayıcı: Google Antigravity. Haftalık limitin ne kadarını kullandığını ve ne zaman yenileneceğini gösterir.&lt;/li&gt;
+          &lt;li&gt;Ayarlar › Kotalar’dan aç. Kota agy CLI’ye sorulur; Hâl Google oturumunu okumaz ve sorgu kotandan harcamaz.&lt;/li&gt;
+          &lt;li&gt;Menü çubuğundaki kota döngüsünde, bildirimlerde ve eşik uyarılarında öteki sağlayıcılar gibi çalışır.&lt;/li&gt;
+        &lt;/ul&gt;</description>
+            <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.5.0/Hal-1.5.0.zip" sparkle:edSignature="M0ENIixCmsukolx5ogIQ8v6Jimyl5pzL0QKjHc3avptj3Bfb8oyfm9/R04Bf8/RWbkbjv1hPw8pwdFr+RRFwBA==" length="6766664" sparkle:version="10" sparkle:shortVersionString="1.5.0" type="application/octet-stream"/>
+        </item>
+        <item>
             <title>1.4.1</title>
             <pubDate>Sun, 20 Dec 2026 03:10:05 +0300</pubDate>
             <sparkle:version>9</sparkle:version>

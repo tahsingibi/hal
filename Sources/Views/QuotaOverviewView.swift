@@ -472,6 +472,7 @@ private struct QuotaSetupView: View {
             case .claude: return L("Claude oturumu yok", "No Claude session")
             case .codex: return L("Codex oturumu yok", "No Codex session")
             case .grok: return L("Grok henüz bağlı değil", "Grok is not connected yet")
+            case .antigravity: return L("Antigravity oturumu yok", "No Antigravity session")
             case .custom: return Lf("%1$@ için kaynak yok", "No source for %1$@", group.name)
             }
         }
@@ -503,6 +504,11 @@ private struct QuotaSetupView: View {
                 "Haftalık sınır grok’un kendi fatura ucundan okunur. Oturum ~/.grok/auth.json dosyasıdır. Terminalde grok login çalıştır, sonra Yenile.",
                 "The weekly limit is read from grok’s own billing endpoint. The session is ~/.grok/auth.json. Run grok login in Terminal, then Refresh."
             )
+        case .antigravity:
+            return L(
+                "Kota agy’ye (agy usage) sorulur; oturumu agy yönetir, Hâl onu okumaz. Terminal’de agy login çalıştır, sonra Yenile’ye bas.",
+                "Quota is asked of agy (agy usage), which manages its own sign-in; Hâl never reads it. Run agy login in Terminal, then tap Refresh."
+            )
         case .custom:
             return L(
                 "Bu kaynağın JSON çıktısında kota alanı bulunamadı. Ayarlar’dan komutu veya URL’yi kontrol et.",
@@ -528,6 +534,10 @@ private struct QuotaSetupView: View {
         case .grok:
             actions.append(Action(title: L("Terminalde giriş", "Sign in via Terminal")) {
                 loginHint = GrokAuth.openLogin() ?? openedHint
+            })
+        case .antigravity:
+            actions.append(Action(title: L("Terminalde giriş", "Sign in via Terminal")) {
+                loginHint = AntigravityCLI.openLogin() ?? openedHint
             })
         case .codex, .custom:
             break

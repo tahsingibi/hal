@@ -52,8 +52,46 @@ struct SettingsLocalizationTests {
         print("PASS: Markdown syntax, paths, viewer, UTF-8 save and external changes")
     }
 
+    private static func verifyAntigravity() throws {
+        func windows(_ groups: String) throws -> [QuotaWindow] {
+            let text = #"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":\#(groups)}}}"# + "\n"
+            return UsageService.antigravityWindows(try AntigravityCLI.parse(status: 0, text: text).get().usage)
+        }
+        // agy reports what is left; Hâl shows what is used.
+        let weekly = try windows(#"[{"name":"Gemini Models","buckets":[{"id":"gemini-weekly","name":"Weekly Limit Remaining","window":"weekly","remaining_fraction":0.73,"reset_time":"2026-12-26T22:17:02Z"}]}]"#)
+        precondition(weekly.count == 1 && weekly[0].percentText == "27%" && weekly[0].windowMinutes == 10_080)
+        precondition(weekly[0].title == L("Haftalık", "Weekly") && weekly[0].detail == nil)
+        precondition(weekly[0].resetsAt == ISO8601DateFormatter().date(from: "2026-12-26T22:17:02Z"))
+        let full = try windows(#"[{"name":"Gemini Models","buckets":[{"id":"w","window":"weekly","remaining_fraction":0}]}]"#)
+        precondition(full[0].percentText == "100%" && full[0].detail != nil && full[0].resetsAt == nil)
+        // A missing fraction is unknown, never an exhausted or unused quota.
+        let partial = try windows(#"[{"name":"A Models","buckets":[{"id":"w","window":"weekly"},{"id":"c","name":"Credits Remaining","remaining_amount":12}]},{"name":"B Models","buckets":[{"id":"w","window":"weekly","remaining_fraction":0.5}]},{"name":"Info","buckets":[]}]"#)
+        precondition(partial.count == 2 && !partial[0].hasLimit && partial[0].title == "A · Credits")
+        precondition(partial[1].percentText == "50%" && partial[1].title == "B · " + L("Haftalık", "Weekly"))
+        let empty = AntigravityCLI.Reading(usage: ["groups": [Any]()], observedAt: Date())
+        precondition(UsageService.antigravityGroup(empty).status != .ready)
+
+        func failure(_ status: Int32, _ text: String) -> AntigravityCLI.Failure? {
+            if case .failure(let failure) = AntigravityCLI.parse(status: status, text: text) { return failure }
+            return nil
+        }
+        precondition(failure(1, "Error: Please sign in to view account usage.") == .needsSignIn)
+        precondition(failure(1, "Error: retrieving quota summary: connection refused") == .unreachable)
+        precondition(failure(2, "flags provided but not defined: -json") == .outdated)
+        precondition(failure(0, "plain text") == .outdated)
+
+        let old = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"grokEnabled":true}"#.utf8))
+        precondition(old.grokEnabled && !old.antigravityEnabled)
+        var enabled = old
+        enabled.antigravityEnabled = true
+        let saved = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(enabled))
+        precondition(saved.antigravityEnabled)
+        print("PASS: Antigravity usage report, failures and setting")
+    }
+
     @MainActor static func main() throws {
         try verifyMarkdown()
+        try verifyAntigravity()
         let decoder = JSONDecoder()
         let defaults = try decoder.decode(AppSettings.self, from: Data("{}".utf8))
         precondition(defaults.moduleOrder.isEmpty && !defaults.compactPanel)

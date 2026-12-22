@@ -62,6 +62,11 @@ struct UsageService {
                     await timeboxed(id: "grok", name: "Grok", kind: .grok) { await fetchGrok() }
                 }
             }
+            if settings.antigravityEnabled {
+                group.addTask {
+                    await timeboxed(id: "antigravity", name: "Antigravity", kind: .antigravity) { await fetchAntigravity() }
+                }
+            }
             for provider in settings.customProviders where provider.enabled {
                 group.addTask {
                     await timeboxed(
@@ -76,7 +81,7 @@ struct UsageService {
             for await item in group {
                 if let item { items.append(item) }
             }
-            let order = AgentActivity.claudeProfiles().map(\.account) + ["codex", "grok"]
+            let order = AgentActivity.claudeProfiles().map(\.account) + ["codex", "grok", "antigravity"]
                 + settings.customProviders.map(\.id.uuidString)
             return items.sorted {
                 (order.firstIndex(of: $0.id) ?? 99) < (order.firstIndex(of: $1.id) ?? 99)
@@ -644,6 +649,136 @@ struct UsageService {
         }
     }
 
+    // MARK: - Antigravity
+
+    /// Kota Antigravity CLI'sine sorulur (`agy usage --json`). Oturumu agy yönetir;
+    /// Hâl onu okumaz. Sorgu model isteği yapmaz, kotadan harcamaz.
+    static func fetchAntigravity() async -> QuotaGroup {
+        if let fresh = await AgentQuotaMemory.shared.fresh("antigravity") { return fresh }
+        let result = await AgentCLIQueue.run { AntigravityCLI.read() }
+        switch result {
+        case .success(let reading):
+            let group = antigravityGroup(reading)
+            if group.status == .ready { await AgentQuotaMemory.shared.store(group) }
+            return group
+        case .failure(let failure):
+            if failure == .unreachable, let last = await AgentQuotaMemory.shared.last("antigravity") {
+                return last
+            }
+            let message = antigravityFailureMessage(failure)
+            switch failure {
+            case .missing, .needsSignIn:
+                return antigravityGroup(status: .missingAuth, message: message)
+            case .outdated, .unreachable:
+                return antigravityGroup(status: .error(message), message: message)
+            }
+        }
+    }
+
+    static func antigravityGroup(_ reading: AntigravityCLI.Reading) -> QuotaGroup {
+        let windows = antigravityWindows(reading.usage)
+        guard !windows.isEmpty else {
+            let message = L("agy bu hesap için ölçülen bir kota bildirmedi.",
+                            "agy reported no metered quota for this account.")
+            return antigravityGroup(status: .error(message), message: message)
+        }
+        var group = antigravityGroup(status: .ready, message: nil, windows: windows)
+        group.observedAt = reading.observedAt
+        return group
+    }
+
+    private static func antigravityGroup(
+        status: QuotaStatus, message: String?, windows: [QuotaWindow] = []
+    ) -> QuotaGroup {
+        QuotaGroup(
+            id: "antigravity",
+            name: "Antigravity",
+            kind: .antigravity,
+            accentHex: ProviderKind.antigravity.accentHex,
+            status: status,
+            message: message,
+            windows: windows
+        )
+    }
+
+    private static func antigravityFailureMessage(_ failure: AntigravityCLI.Failure) -> String {
+        switch failure {
+        case .missing:
+            return L("agy komutu bulunamadı. Antigravity CLI’yi yükle, sonra Terminal’de agy login çalıştır.",
+                     "agy command not found. Install the Antigravity CLI, then run agy login in Terminal.")
+        case .needsSignIn:
+            return L("agy oturum açmamış. Terminal’de agy login çalıştır.",
+                     "agy isn’t signed in. Run agy login in Terminal.")
+        case .outdated:
+            return L("Bu agy sürümü kotayı dışarıya vermiyor. Terminal’de agy update çalıştır.",
+                     "This agy version can’t report usage. Run agy update in Terminal.")
+        case .unreachable:
+            return L("agy yanıt vermedi; biraz sonra tekrar denenecek.",
+                     "agy didn’t answer; it will be tried again shortly.")
+        }
+    }
+
+    /// `agy usage --json` içindeki `command.data`. agy kalanı bildirir
+    /// (`remaining_fraction`, 0…1); Hâl öteki sağlayıcılar gibi kullanılanı gösterir.
+    /// Oranı olmayan bir kova sıfır sayılmaz: adet varsa bilgi satırı olur, yoksa atlanır.
+    static func antigravityWindows(_ usage: [String: Any]) -> [QuotaWindow] {
+        let groups = (JSONValue.array(usage["groups"]) ?? []).compactMap { JSONValue.object($0) }
+            .filter { !(JSONValue.array($0["buckets"]) ?? []).isEmpty }
+        var windows: [QuotaWindow] = []
+        for (groupIndex, group) in groups.enumerated() {
+            let label = groups.count > 1 ? antigravityLabel(JSONValue.string(group["name"])) : nil
+            for (index, item) in (JSONValue.array(group["buckets"]) ?? []).enumerated() {
+                guard let bucket = JSONValue.object(item) else { continue }
+                let kind = antigravityWindow(bucket)
+                let title = [label, kind.title].compactMap { $0 }.joined(separator: " · ")
+                let id = "antigravity-\(groupIndex)-\(JSONValue.string(bucket["id"]) ?? String(index))"
+                let reset = JSONValue.date(bucket["reset_time"])
+                if let remaining = JSONValue.number(bucket["remaining_fraction"]), remaining.isFinite {
+                    let used = min(1, max(0, 1 - remaining))
+                    windows.append(QuotaWindow(
+                        id: id,
+                        title: title,
+                        percent: used,
+                        usedText: "",
+                        resetText: TimeFormatters.resetPhrase(reset),
+                        detail: used >= 1 ? L("Limit doldu", "Limit reached") : nil,
+                        resetsAt: reset,
+                        windowMinutes: kind.minutes
+                    ))
+                } else if let amount = JSONValue.number(bucket["remaining_amount"]), amount.isFinite {
+                    windows.append(QuotaWindow(
+                        id: id,
+                        title: title,
+                        percent: 0,
+                        usedText: Lf("%1$@ kaldı", "%1$@ left", amount.clean),
+                        resetText: TimeFormatters.resetPhrase(reset),
+                        hasLimit: false,
+                        resetsAt: reset
+                    ))
+                }
+            }
+        }
+        return dedupe(windows)
+    }
+
+    private static func antigravityLabel(_ raw: String?) -> String? {
+        guard let name = raw?.replacingOccurrences(of: " Models", with: ""), !name.isEmpty else { return nil }
+        return name
+    }
+
+    private static func antigravityWindow(_ bucket: [String: Any]) -> (title: String, minutes: Int?) {
+        switch (JSONValue.string(bucket["window"]) ?? "").lowercased() {
+        case "weekly": return (L("Haftalık", "Weekly"), 10_080)
+        case "daily": return (L("Günlük", "Daily"), 1_440)
+        case "5h", "five_hour": return (L("Oturum (5 saat)", "Session (5 hours)"), 300)
+        default:
+            // "… Remaining" adı, kullanılan yüzdenin yanında ters okunur.
+            let name = (JSONValue.string(bucket["name"]) ?? "")
+                .replacingOccurrences(of: " Remaining", with: "")
+            return (name.isEmpty ? L("Kota", "Quota") : name, nil)
+        }
+    }
+
     // MARK: - Custom
 
     static func fetchCustom(_ provider: CustomProvider) async -> QuotaGroup {
@@ -784,7 +919,7 @@ enum ClaudeAuth {
     }
 }
 
-/// Claude ve Codex okumalarının bellekteki son hâli. CLI başlatmak ucuz değil:
+/// CLI’ye sorulan okumaların (Claude, Codex, Antigravity) bellekteki son hâli. CLI başlatmak ucuz değil:
 /// taze bir okuma tekrar sorulmaz, yanıt alınamayan bir denetimde de son okuma
 /// (yenilenmiş pencereleri sıfırlanmış olarak) gösterilmeye devam eder.
 actor AgentQuotaMemory {

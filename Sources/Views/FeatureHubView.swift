@@ -13,7 +13,7 @@ extension SettingsTab {
         case .displays: return L("Her ekranın parlaklığını ayrı ayarla.", "Adjust the brightness of each display.")
         case .wake: return L("Mac’ini gerektiği kadar uyanık tut.", "Keep your Mac awake for as long as you need.")
         case .focus: return L("Çalışma süreni ve günlük hedefini takip et.", "Track work time and your daily goal.")
-        case .quota: return L("Claude, Codex ve Grok limitlerini izle.", "Follow your Claude, Codex and Grok limits.")
+        case .quota: return L("Claude, Codex, Grok ve Antigravity limitlerini izle.", "Follow your Claude, Codex, Grok and Antigravity limits.")
         case .worship: return L("Vakitler, konum ve günlük namaz takibi.", "Prayer times, location and daily tracking.")
         case .calendar: return L("Yaklaşan toplantılarını tek bakışta gör.", "See your upcoming meetings at a glance.")
         case .fitness: return L("Antrenman, ilaç, su ve beslenme takibi.", "Workouts, medication, water and nutrition.")

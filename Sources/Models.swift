@@ -23,6 +23,7 @@ enum ProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case claude
     case codex
     case grok
+    case antigravity
     case custom
 
     var id: String { rawValue }
@@ -32,6 +33,7 @@ enum ProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .claude: return "Claude"
         case .codex: return "Codex"
         case .grok: return "Grok"
+        case .antigravity: return "Antigravity"
         case .custom: return L("Özel", "Custom")
         }
     }
@@ -41,6 +43,7 @@ enum ProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .claude: return "sparkle"
         case .codex: return "chevron.left.forwardslash.chevron.right"
         case .grok: return "xmark"
+        case .antigravity: return "arrow.up.circle"
         case .custom: return "star"
         }
     }
@@ -50,6 +53,7 @@ enum ProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .claude: return "D97757"
         case .codex: return "10A37F"
         case .grok: return "8A8A8A"
+        case .antigravity: return "4285F4"
         case .custom: return "E8B84A"
         }
     }
@@ -167,6 +171,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// Eski ayar dosyalarında duran anahtar. Artık okunmaz; yeni kurulumda kapalı kalır.
     var fxEnabled: Bool = false
     var grokEnabled: Bool = false
+    var antigravityEnabled: Bool = false
     var customProviders: [CustomProvider] = []
     var country: String = ""
     var countryCode: String = ""
@@ -297,7 +302,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case claudeEnabled, codexEnabled, fxEnabled, grokEnabled, customProviders
+        case claudeEnabled, codexEnabled, fxEnabled, grokEnabled, antigravityEnabled, customProviders
         case country, countryCode, state, city, latitude, longitude, method, school
         case launchAtLogin, expandOnHover, showSunrise, dockEdge, dockOffset, dockDisplayID, alwaysWake
         case wakeIndefinite, wakeTimerEnabled, wakeTimerMinutes, wakeUntil
@@ -325,6 +330,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         codexEnabled = try c.decodeIfPresent(Bool.self, forKey: .codexEnabled) ?? false
         fxEnabled = try c.decodeIfPresent(Bool.self, forKey: .fxEnabled) ?? false
         grokEnabled = try c.decodeIfPresent(Bool.self, forKey: .grokEnabled) ?? false
+        antigravityEnabled = try c.decodeIfPresent(Bool.self, forKey: .antigravityEnabled) ?? false
         customProviders = try c.decodeIfPresent([CustomProvider].self, forKey: .customProviders) ?? []
         country = try c.decodeIfPresent(String.self, forKey: .country) ?? ""
         countryCode = try c.decodeIfPresent(String.self, forKey: .countryCode) ?? ""
@@ -408,6 +414,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         try c.encode(codexEnabled, forKey: .codexEnabled)
         try c.encode(fxEnabled, forKey: .fxEnabled)
         try c.encode(grokEnabled, forKey: .grokEnabled)
+        try c.encode(antigravityEnabled, forKey: .antigravityEnabled)
         try c.encode(customProviders, forKey: .customProviders)
         try c.encode(country, forKey: .country)
         try c.encode(countryCode, forKey: .countryCode)

@@ -833,6 +833,7 @@ final class AppStore: ObservableObject {
         }
         if settings.codexEnabled { ids.append("codex") }
         if settings.grokEnabled { ids.append("grok") }
+        if settings.antigravityEnabled { ids.append("antigravity") }
         ids.append(contentsOf: settings.customProviders.filter(\.enabled).map(\.id.uuidString))
         return ids.filter { settings.isMenuBarVisible($0) }
     }
@@ -1392,6 +1393,7 @@ final class AppStore: ObservableObject {
         case .claude: settings.claudeEnabled = enabled
         case .codex: settings.codexEnabled = enabled
         case .grok: settings.grokEnabled = enabled
+        case .antigravity: settings.antigravityEnabled = enabled
         case .custom: break
         }
         Task { await refresh() }

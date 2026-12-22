@@ -445,6 +445,20 @@ struct SettingsView: View {
                         )
                     }
                 }
+                Divider()
+                providerRow(
+                    "Antigravity", symbol: "arrow.up.circle",
+                    caption: L("agy CLI’ye sorulur (agy usage); Hâl Google oturumunu okumaz.",
+                               "Asked of the agy CLI (agy usage); Hâl never reads the Google session."),
+                    isOn: Binding(get: { store.settings.antigravityEnabled }, set: { store.toggle(.antigravity, enabled: $0) })
+                ) {
+                    Button(L("Giriş", "Sign in")) {
+                        claudeHint = AntigravityCLI.openLogin() ?? L(
+                            "Terminal açıldı. Giriş bittikten sonra Yenile’ye bas.",
+                            "Terminal opened. After you finish signing in, tap Refresh."
+                        )
+                    }
+                }
                 if let claudeHint {
                     SettingsFootnote(claudeHint, inset: settingsRowTextInset)
                 }
@@ -473,6 +487,7 @@ struct SettingsView: View {
         if store.settings.claudeEnabled { items.append(("claude", "Claude")) }
         if store.settings.codexEnabled { items.append(("codex", "Codex")) }
         if store.settings.grokEnabled { items.append(("grok", "Grok")) }
+        if store.settings.antigravityEnabled { items.append(("antigravity", "Antigravity")) }
         items += store.settings.customProviders.filter(\.enabled).map { ($0.id.uuidString, $0.name) }
         return items
     }
@@ -1592,6 +1607,7 @@ struct SettingsView: View {
         case .claude: return "claude CLI"
         case .codex: return "codex app-server"
         case .grok: return "grok login"
+        case .antigravity: return "agy usage"
         case .custom: return L("özel kaynak", "custom source")
         }
     }
@@ -1663,7 +1679,8 @@ struct SettingsView: View {
         [
             ProcessRunner.which("claude") != nil ? "claude" : nil,
             ProcessRunner.which("codex") != nil ? "codex" : nil,
-            ProcessRunner.which("grok") != nil ? "grok" : nil
+            ProcessRunner.which("grok") != nil ? "grok" : nil,
+            ProcessRunner.which("agy") != nil ? "agy" : nil
         ].compactMap { $0 }
     }
 

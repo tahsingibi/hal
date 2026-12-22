@@ -8,6 +8,7 @@ enum BrandIcon: String {
     case claude
     case codex
     case grok
+    case antigravity
     case prayer
     case app
     case custom
@@ -17,6 +18,7 @@ enum BrandIcon: String {
         case "claude": return .claude
         case "codex": return .codex
         case "grok": return .grok
+        case "antigravity": return .antigravity
         case "prayer": return .prayer
         case "app": return .app
         default: return .custom
@@ -28,6 +30,7 @@ enum BrandIcon: String {
         case .claude: return "claude"
         case .codex: return "codex"
         case .grok: return "grok"
+        case .antigravity: return "antigravity"
         case .prayer, .app: return "hal"
         case .custom: return nil
         }
@@ -35,7 +38,7 @@ enum BrandIcon: String {
 
     private var usesNativePath: Bool {
         switch self {
-        case .claude, .codex, .grok, .app, .prayer: return true
+        case .claude, .codex, .grok, .antigravity, .app, .prayer: return true
         case .custom: return false
         }
     }
@@ -70,6 +73,7 @@ enum BrandIcon: String {
             case .claude: BrandIcon.drawClaude(in: rect)
             case .codex: BrandIcon.drawCodex(in: rect)
             case .grok: BrandIcon.drawGrok(in: rect)
+            case .antigravity: BrandIcon.drawAntigravity(in: rect)
             case .app, .prayer: BrandIcon.drawMark(in: rect)
             default: BrandIcon.drawCustom(in: rect)
             }
@@ -174,6 +178,13 @@ enum BrandIcon: String {
         SVGPath.fill(grokPath, viewBox: 24, in: rect.insetBy(dx: pad, dy: pad))
     }
 
+    private static let antigravityPath = "M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"
+
+    private static func drawAntigravity(in rect: CGRect) {
+        let pad = min(rect.width, rect.height) * 0.04
+        SVGPath.fill(antigravityPath, viewBox: 24, in: rect.insetBy(dx: pad, dy: pad))
+    }
+
     private static let markGauge = "M708.8 373.0A310 310 0 1 1 427.0 91.2L416.6 210.7A190 190 0 1 0 589.3 383.4Z"
     private static let markDot = "M476.8 223.2A100 100 0 1 0 676.8 223.2A100 100 0 1 0 476.8 223.2Z"
 
@@ -211,6 +222,7 @@ extension ProviderKind {
         case .claude: return .claude
         case .codex: return .codex
         case .grok: return .grok
+        case .antigravity: return .antigravity
         case .custom: return .custom
         }
     }

@@ -555,3 +555,106 @@ enum CodexAppServer {
         }
     }
 }
+
+// MARK: - Antigravity
+
+/// Google Antigravity CLI'sinin (`agy`) kendi kota raporu. `agy usage --json` tek
+/// seferlik çalışır, sohbet açmaz ve model isteği yapmaz; Google oturumunu agy yönetir.
+enum AntigravityCLI {
+    enum Failure: Error, Equatable {
+        case missing, needsSignIn, outdated, unreachable
+    }
+
+    /// İçerik JSONSerialization'dan gelir ve hiç değiştirilmez.
+    struct Reading: @unchecked Sendable {
+        /// Rapordaki `command.data` nesnesi.
+        let usage: [String: Any]
+        let observedAt: Date
+    }
+
+    static let timeout: TimeInterval = 25
+
+    static func executable() -> URL? {
+        var folders = [AgentCLILocator.home.appendingPathComponent(".local/bin").path, "/opt/homebrew/bin", "/usr/local/bin"]
+        folders += (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init)
+        folders += AgentCLILocator.toolFolders()
+        return AgentCLILocator.firstExecutable(folders.filter { $0.hasPrefix("/") }
+            .map { URL(fileURLWithPath: $0, isDirectory: true).appendingPathComponent("agy") })
+    }
+
+    static func environment(for executable: URL) -> [String: String] {
+        let allowed: Set<String> = [
+            "HOME", "USER", "LOGNAME", "TMPDIR",
+            "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+            "http_proxy", "https_proxy", "all_proxy", "no_proxy",
+            "SSL_CERT_FILE", "SSL_CERT_DIR"
+        ]
+        var environment = ProcessInfo.processInfo.environment.filter { allowed.contains($0.key) }
+        environment["PATH"] = AgentCLILocator.searchPath(prefix: [executable.deletingLastPathComponent().path])
+        environment["LANG"] = "en_US.UTF-8"
+        // Arka plandaki bir denetim CLI'yi güncellemesin.
+        environment["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true"
+        return environment
+    }
+
+    static func read() -> Result<Reading, Failure> {
+        guard let executable = executable() else { return .failure(.missing) }
+        // Günlük kapalı: her denetim ~/.gemini altında yeni bir günlük dosyası bırakmasın.
+        guard let output = try? ProcessRunner.output(
+            executable.path,
+            arguments: ["--log-file", "/dev/null", "usage", "--json"],
+            timeout: timeout,
+            environment: environment(for: executable),
+            mergeStderr: true
+        ) else { return .failure(.unreachable) }
+        return parse(status: output.status, text: String(decoding: output.data, as: UTF8.self))
+    }
+
+    /// Rapor tek satır JSON'dur; hatalar düz yazıyla ve sıfırdan farklı kodla gelir.
+    static func parse(status: Int32, text: String, now: Date = Date()) -> Result<Reading, Failure> {
+        if status == 0 {
+            for line in text.split(separator: "\n") where line.hasPrefix("{") {
+                guard let report = (try? JSONSerialization.jsonObject(with: Data(line.utf8))) as? [String: Any],
+                      let command = report["command"] as? [String: Any],
+                      let usage = command["data"] as? [String: Any] else { continue }
+                return .success(Reading(usage: usage, observedAt: now))
+            }
+            return .failure(.outdated)
+        }
+        let message = text.lowercased()
+        if message.contains("sign in") || message.contains("signed in") { return .failure(.needsSignIn) }
+        if message.contains("unknown") || message.contains("not defined") { return .failure(.outdated) }
+        return .failure(.unreachable)
+    }
+
+    /// Girişi Terminal'de açar; giriş tamamen agy'ye aittir.
+    static func openLogin() -> String? {
+        guard let binary = executable()?.path else {
+            return L(
+                "agy komutu bulunamadı. Antigravity CLI’yi yükle, sonra Terminal’de agy login çalıştır.",
+                "agy command not found. Install the Antigravity CLI, then run agy login in Terminal."
+            )
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("hal-agy-login.command")
+        let quoted = "'" + binary.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        let body = """
+        #!/bin/zsh
+        echo "\(L("Antigravity girişi", "Antigravity sign-in"))"
+        echo "\(L("Tarayıcı açılırsa login ol. Bitince bu pencereyi kapat, Hâl’de Yenile’ye bas.", "If a browser opens, sign in. When done, close this window and press Refresh in Hâl."))"
+        echo
+        \(quoted) login
+        echo
+        echo "\(L("Giriş bittiyse bu pencereyi kapat, Hâl’de Yenile’ye bas.", "If sign-in finished, close this window and press Refresh in Hâl."))"
+        echo
+        exec /bin/zsh
+        """
+        do {
+            try body.write(to: url, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+            NSWorkspace.shared.open(url)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+}

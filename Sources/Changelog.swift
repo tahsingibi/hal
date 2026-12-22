@@ -26,6 +26,20 @@ enum Changelog {
 
     static let releases: [Release] = [
         Release(
+            version: "1.5.0",
+            date: "2026-12-22",
+            notesTR: [
+                "Kotalar’da yeni sağlayıcı: Google Antigravity. Haftalık limitin ne kadarını kullandığını ve ne zaman yenileneceğini gösterir.",
+                "Ayarlar › Kotalar’dan aç. Kota agy CLI’ye sorulur; Hâl Google oturumunu okumaz ve sorgu kotandan harcamaz.",
+                "Menü çubuğundaki kota döngüsünde, bildirimlerde ve eşik uyarılarında öteki sağlayıcılar gibi çalışır."
+            ],
+            notesEN: [
+                "New provider in Quotas: Google Antigravity. See how much of the weekly limit you have used and when it renews.",
+                "Turn it on in Settings › Quotas. Usage is asked of the agy CLI; Hâl never reads your Google session and checking doesn’t use up quota.",
+                "It works like the other providers in the menu bar rotation, notifications and threshold alerts."
+            ]
+        ),
+        Release(
             version: "1.4.1",
             date: "2026-12-20",
             notesTR: [

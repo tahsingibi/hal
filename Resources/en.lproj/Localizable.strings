@@ -116,6 +116,7 @@
 "Always" = "Always";
 "Always within reach" = "Always within reach";
 "Amount" = "Amount";
+"Antigravity sign-in" = "Antigravity sign-in";
 "App Store updates" = "App Store updates";
 "App icons with windows of the selected app." = "App icons with windows of the selected app.";
 "Appearance delay" = "Appearance delay";
@@ -128,6 +129,7 @@
 "Apps without open windows" = "Apps without open windows";
 "Arrange your panel and menu bar." = "Arrange your panel and menu bar.";
 "Asked of codex app-server, which also reports banked resets. If signed out, run codex login." = "Asked of codex app-server, which also reports banked resets. If signed out, run codex login.";
+"Asked of the agy CLI (agy usage); Hâl never reads the Google session." = "Asked of the agy CLI (agy usage); Hâl never reads the Google session.";
 "Asked of the claude CLI; Hâl never reads the Keychain." = "Asked of the claude CLI; Hâl never reads the Keychain.";
 "Asking you" = "Asking you";
 "Asr" = "Asr";
@@ -257,11 +259,12 @@
 "Custom" = "Custom";
 "Custom quota sources" = "Custom quota sources";
 "Customize panel layout" = "Customize panel layout";
-"Daily" = "Daily";
 "Daily goal" = "Daily goal";
 "Daily life" = "Daily life";
 "Daily log" = "Daily log";
 "Daily summary" = "Daily summary";
+"Daily | Günlük" = "Daily";
+"Daily | Her gün" = "Daily";
 "Data sources" = "Data sources";
 "Days you leave blank or mark “Rest” don’t count as workouts and don’t break the streak." = "Days you leave blank or mark “Rest” don’t count as workouts and don’t break the streak.";
 "Deep work" = "Deep work";
@@ -333,7 +336,7 @@
 "Focus tracking" = "Focus tracking";
 "Focus, quotas and calendar." = "Focus, quotas and calendar.";
 "Folder" = "Folder";
-"Follow your Claude, Codex and Grok limits." = "Follow your Claude, Codex and Grok limits.";
+"Follow your Claude, Codex, Grok and Antigravity limits." = "Follow your Claude, Codex, Grok and Antigravity limits.";
 "For individual windows and hold-and-release keyboard switching." = "For individual windows and hold-and-release keyboard switching.";
 "Force stop" = "Force stop";
 "Force stop %1$@?" = "Force stop %1$@?";
@@ -517,6 +520,7 @@
 "Next prayer" = "Next prayer";
 "Next prayer time" = "Next prayer time";
 "Next renewal: %1$@ · %2$d days" = "Next renewal: %1$@ · %2$d days";
+"No Antigravity session" = "No Antigravity session";
 "No Claude session" = "No Claude session";
 "No Codex session" = "No Codex session";
 "No apps playing audio" = "No apps playing audio";
@@ -640,9 +644,11 @@
 "Qatar" = "Qatar";
 "Quit | Çık" = "Quit";
 "Quit | Çıkış" = "Quit";
+"Quota" = "Quota";
 "Quota icons are managed in Settings › Quotas." = "Quota icons are managed in Settings › Quotas.";
 "Quota is asked of Claude Code, which manages its own sign-in; Hâl never reads the Keychain. Run claude /login in Terminal, then tap Refresh." = "Quota is asked of Claude Code, which manages its own sign-in; Hâl never reads the Keychain. Run claude /login in Terminal, then tap Refresh.";
 "Quota is asked of Codex’s own server (codex app-server), which manages its sign-in. Run codex login in Terminal or sign in to the Codex app, then tap Refresh." = "Quota is asked of Codex’s own server (codex app-server), which manages its sign-in. Run codex login in Terminal or sign in to the Codex app, then tap Refresh.";
+"Quota is asked of agy (agy usage), which manages its own sign-in; Hâl never reads it. Run agy login in Terminal, then tap Refresh." = "Quota is asked of agy (agy usage), which manages its own sign-in; Hâl never reads it. Run agy login in Terminal, then tap Refresh.";
 "Quotas" = "Quotas";
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase, and similar servers";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json.";
@@ -792,6 +798,7 @@
 "This Mac doesn’t report power readings." = "This Mac doesn’t report power readings.";
 "This Mac has no lid" = "This Mac has no lid";
 "This Mac has no lid." = "This Mac has no lid.";
+"This agy version can’t report usage. Run agy update in Terminal." = "This agy version can’t report usage. Run agy update in Terminal.";
 "This combination is already assigned to another switcher action." = "This combination is already assigned to another switcher action.";
 "This document is empty" = "This document is empty";
 "This file is open in another Hâl window." = "This file is open in another Hâl window.";
@@ -921,6 +928,10 @@
 "Your usage doesn’t need a reset yet" = "Your usage doesn’t need a reset yet";
 "Zoom in" = "Zoom in";
 "Zoom out" = "Zoom out";
+"agy command not found. Install the Antigravity CLI, then run agy login in Terminal." = "agy command not found. Install the Antigravity CLI, then run agy login in Terminal.";
+"agy didn’t answer; it will be tried again shortly." = "agy didn’t answer; it will be tried again shortly.";
+"agy isn’t signed in. Run agy login in Terminal." = "agy isn’t signed in. Run agy login in Terminal.";
+"agy reported no metered quota for this account." = "agy reported no metered quota for this account.";
 "all AI" = "all AI";
 "app" = "app";
 "brew exited with code %1$d." = "brew exited with code %1$d.";

@@ -26,7 +26,7 @@
 
 ## Özellikler
 - **Tek menü çubuğu öğesi:** sıradaki vakit, ajan durumu ve logolarıyla dönen kotalar. Genişliği sabit; değerler değişince öğe kaymaz.
-- **Kotalar:** Claude, Codex ve Grok kotası doğrudan CLI'lerden okunur. Plan, yenilenmeye kalan süre, Codex sıfırlama hakları.
+- **Kotalar:** Claude, Codex, Grok ve Google Antigravity (`agy`) kotası doğrudan CLI'lerden okunur. Plan, yenilenmeye kalan süre, Codex sıfırlama hakları.
 - **Ajan oturumları:** Claude Code ve Codex hangi projede, ne zamandır çalışıyor, seni bekliyor mu. Satıra tıklayınca penceresi öne gelir.
 - **Kişisel:** Bugün panosu, hafta özeti, gün sonu; otomatik odak ölçümü; namaz vakitleri ve takibi; antrenman, ilaç ve takviye, su ve protein; abonelik ve faturalar.
 - **Sistem:** Uyanık tutma, ekran parlaklığı, uygulama başına ses, pil ve güç.
@@ -84,7 +84,7 @@ Sparkle’ın sistem düğmeleri için Hâl’i yeniden açman gerekebilir.
 |---|---|
 | Bugün | Açık modüllerin özet satırları; satıra tıklayınca ilgili sayfa açılır. Hafta özeti ve son 4 günü tamamlayan Gün Sonu da burada. |
 | Odak | `focusApps` listesindeki uygulama öndeyken ve Mac boşta değilken süre kendiliğinden sayılır. Tarayıcı adresi okunmaz. |
-| Kotalar | Claude (`claude` kontrol protokolü), Codex (`codex app-server`), Grok (`~/.grok/auth.json`) ve özel kaynak. Yüzde yoksa sayı uydurulmaz. |
+| Kotalar | Claude (`claude` kontrol protokolü), Codex (`codex app-server`), Grok (`~/.grok/auth.json`), Antigravity (`agy usage`) ve özel kaynak. Yüzde yoksa sayı uydurulmaz. |
 | İbadet | Vakitler `api.aladhan.com`'dan, şehir seçilince. Vakit işaretleme, günlük sayı ve kesintisiz seri. |
 | Takvim | Bugünün kalan olayları. İzin yalnızca düğmeyle istenir. |
 | Sağlık | Antrenman planı ve serisi, ilaç ve takviye dozları, su ve protein. |
@@ -106,6 +106,7 @@ Hâl sandbox'lı değildir. Markdown belgeleri Mac’inde işlenir. Uzak bir gö
 | Codex kotası | `codex app-server` | `auth.json`, sohbetler |
 | Ajan oturumları | `~/.claude*/projects`, `~/.codex/sessions` | İstemler, yanıtlar, araç çıktıları |
 | Grok kotası | `~/.grok/auth.json` | Tarayıcı çerezleri, yönetim anahtarı |
+| Antigravity kotası | `agy usage --json`; sorgu kotadan harcamaz | Google oturumu, sohbetler |
 | Namaz vakitleri | `api.aladhan.com`, şehir seçilince | Konum izni istenmez |
 | Takvim | EventKit, izin verilince | — |
 | Temizlik modu | Erişilebilirlik | Esc sayacı dışında hiçbir tuş |
@@ -156,6 +157,7 @@ kimliği Türkçe karaktersiz: `Hal.app`, `dev.sungur.Hal`.
 
 Tamamı uygulamadaki Ayarlar › Yenilikler sayfasında ve [Releases](https://github.com/tahsingibi/hal/releases)'ta.
 
+- **1.5.0** · Kotalar’da Google Antigravity (`agy`): haftalık kullanım ve yenilenme zamanı.
 - **1.4.1** · Markdown’da yakınlaştırma ve ⌘Tab desteği, uygulama diline göre güncelleme notları.
 - **1.4.0** · Markdown görüntüleyici ve editör, .md için varsayılan uygulama seçimi ve Ayarlar açıkken ⌘Tab desteği.
 - **1.3.2:** Pencere değiştirici, macOS kısayollarını devralmadan önce klavye dinleyicisinin etkin olduğunu denetler.
@@ -168,7 +170,7 @@ Tamamı uygulamadaki Ayarlar › Yenilikler sayfasında ve [Releases](https://gi
 
 ## Lisans ve notlar
 - [MIT](LICENSE). Sparkle kendi lisansıyla gelir.
-- Claude, Codex ve Grok kendi sahiplerinin markalarıdır. Hâl bağımsız bir projedir; onlarla bağlantısı yoktur.
+- Claude, Codex, Grok ve Google Antigravity kendi sahiplerinin markalarıdır. Hâl bağımsız bir projedir; onlarla bağlantısı yoktur.
 
 Yapan: [Tahsin Sungur](https://sungur.dev) · [@tahsingibi](https://x.com/tahsingibi). İşine yaradıysa
 [bir kahve ısmarlayabilirsin](https://buymeacoffee.com/tahsingibi).

@@ -116,6 +116,7 @@
 "Always" = "Sürekli";
 "Always within reach" = "Her zaman elinin altında";
 "Amount" = "Tutar";
+"Antigravity sign-in" = "Antigravity girişi";
 "App Store updates" = "App Store güncellemeleri";
 "App icons with windows of the selected app." = "Uygulama simgeleri ve seçili uygulamanın pencereleri.";
 "Appearance delay" = "Görünme gecikmesi";
@@ -128,6 +129,7 @@
 "Apps without open windows" = "Açık penceresi olmayan uygulamalar";
 "Arrange your panel and menu bar." = "Panelini ve menü çubuğunu düzenle.";
 "Asked of codex app-server, which also reports banked resets. If signed out, run codex login." = "codex app-server’a sorulur; reset hakları da buradan gelir. Oturum yoksa codex login.";
+"Asked of the agy CLI (agy usage); Hâl never reads the Google session." = "agy CLI’ye sorulur (agy usage); Hâl Google oturumunu okumaz.";
 "Asked of the claude CLI; Hâl never reads the Keychain." = "claude CLI’ye sorulur; Hâl anahtar zincirini okumaz.";
 "Asking you" = "Soru soruyor";
 "Asr" = "İkindi";
@@ -257,11 +259,12 @@
 "Custom" = "Özel";
 "Custom quota sources" = "Özel kota kaynakları";
 "Customize panel layout" = "Panel düzenini değiştir";
-"Daily" = "Her gün";
 "Daily goal" = "Günlük hedef";
 "Daily life" = "Günlük yaşam";
 "Daily log" = "Günlük kayıt";
 "Daily summary" = "Gün özeti";
+"Daily | Günlük" = "Günlük";
+"Daily | Her gün" = "Her gün";
 "Data sources" = "Veri kaynakları";
 "Days you leave blank or mark “Rest” don’t count as workouts and don’t break the streak." = "Boş bıraktığın ya da “Dinlenme” yazdığın günler antrenman sayılmaz; seriyi kırmaz.";
 "Deep work" = "Derin çalışma";
@@ -333,7 +336,7 @@
 "Focus tracking" = "Odak ölçümü";
 "Focus, quotas and calendar." = "Odak, kotalar ve takvim.";
 "Folder" = "Klasör";
-"Follow your Claude, Codex and Grok limits." = "Claude, Codex ve Grok limitlerini izle.";
+"Follow your Claude, Codex, Grok and Antigravity limits." = "Claude, Codex, Grok ve Antigravity limitlerini izle.";
 "For individual windows and hold-and-release keyboard switching." = "Gerçek pencereleri listelemek ve basılı tut/bırak kısayollarını kullanmak için.";
 "Force stop" = "Zorla durdur";
 "Force stop %1$@?" = "%1$@ zorla durdurulsun mu?";
@@ -517,6 +520,7 @@
 "Next prayer" = "Sıradaki vakit";
 "Next prayer time" = "Sıradaki vakit";
 "Next renewal: %1$@ · %2$d days" = "Sıradaki yenileme: %1$@ · %2$d gün";
+"No Antigravity session" = "Antigravity oturumu yok";
 "No Claude session" = "Claude oturumu yok";
 "No Codex session" = "Codex oturumu yok";
 "No apps playing audio" = "Şu an ses çalan uygulama yok";
@@ -640,9 +644,11 @@
 "Qatar" = "Katar";
 "Quit | Çık" = "Çık";
 "Quit | Çıkış" = "Çıkış";
+"Quota" = "Kota";
 "Quota icons are managed in Settings › Quotas." = "Kota ikonları Ayarlar › Kotalar’dan yönetilir.";
 "Quota is asked of Claude Code, which manages its own sign-in; Hâl never reads the Keychain. Run claude /login in Terminal, then tap Refresh." = "Kota Claude Code’a sorulur; oturumu Claude Code kendisi yönetir, Hâl anahtar zincirini okumaz. Terminal’de claude /login çalıştır, sonra Yenile’ye bas.";
 "Quota is asked of Codex’s own server (codex app-server), which manages its sign-in. Run codex login in Terminal or sign in to the Codex app, then tap Refresh." = "Kota Codex’in kendi sunucusuna (codex app-server) sorulur; oturumu Codex yönetir. Terminal’de codex login çalıştır ya da Codex uygulamasında giriş yap, sonra Yenile’ye bas.";
+"Quota is asked of agy (agy usage), which manages its own sign-in; Hâl never reads it. Run agy login in Terminal, then tap Refresh." = "Kota agy’ye (agy usage) sorulur; oturumu agy yönetir, Hâl onu okumaz. Terminal’de agy login çalıştır, sonra Yenile’ye bas.";
 "Quotas" = "Kotalar";
 "React, Node, Vite, Docker, Supabase, and similar servers" = "React, Node, Vite, Docker, Supabase ve benzeri sunucular";
 "Read from grok’s own billing endpoint; the session is ~/.grok/auth.json." = "grok’un kendi fatura ucundan okunur; oturum ~/.grok/auth.json.";
@@ -792,6 +798,7 @@
 "This Mac doesn’t report power readings." = "Bu Mac güç bilgisi vermiyor.";
 "This Mac has no lid" = "Bu Mac’te kapak yok";
 "This Mac has no lid." = "Bu Mac’te kapak yok.";
+"This agy version can’t report usage. Run agy update in Terminal." = "Bu agy sürümü kotayı dışarıya vermiyor. Terminal’de agy update çalıştır.";
 "This combination is already assigned to another switcher action." = "Bu birleşim başka bir değiştirici eyleminde kullanılıyor.";
 "This document is empty" = "Bu belge boş";
 "This file is open in another Hâl window." = "Bu dosya başka bir Hâl penceresinde açık.";
@@ -921,6 +928,10 @@
 "Your usage doesn’t need a reset yet" = "Kullanımın henüz sıfırlama gerektirmiyor";
 "Zoom in" = "Yakınlaştır";
 "Zoom out" = "Uzaklaştır";
+"agy command not found. Install the Antigravity CLI, then run agy login in Terminal." = "agy komutu bulunamadı. Antigravity CLI’yi yükle, sonra Terminal’de agy login çalıştır.";
+"agy didn’t answer; it will be tried again shortly." = "agy yanıt vermedi; biraz sonra tekrar denenecek.";
+"agy isn’t signed in. Run agy login in Terminal." = "agy oturum açmamış. Terminal’de agy login çalıştır.";
+"agy reported no metered quota for this account." = "agy bu hesap için ölçülen bir kota bildirmedi.";
 "all AI" = "tüm yapay zekâlar";
 "app" = "uygulama";
 "brew exited with code %1$d." = "brew %1$d koduyla çıktı.";

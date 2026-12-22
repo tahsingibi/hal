@@ -6,6 +6,19 @@
         <description>Hâl updates</description>
         <language>en</language>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Tue, 22 Dec 2026 19:50:33 +0300</pubDate>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;ul&gt;
+          &lt;li&gt;New provider in Quotas: Google Antigravity. See how much of the weekly limit you have used and when it renews.&lt;/li&gt;
+          &lt;li&gt;Turn it on in Settings › Quotas. Usage is asked of the agy CLI; Hâl never reads your Google session and checking doesn’t use up quota.&lt;/li&gt;
+          &lt;li&gt;It works like the other providers in the menu bar rotation, notifications and threshold alerts.&lt;/li&gt;
+        &lt;/ul&gt;</description>
+            <enclosure url="https://github.com/tahsingibi/hal/releases/download/v1.5.0/Hal-1.5.0.zip" sparkle:edSignature="M0ENIixCmsukolx5ogIQ8v6Jimyl5pzL0QKjHc3avptj3Bfb8oyfm9/R04Bf8/RWbkbjv1hPw8pwdFr+RRFwBA==" length="6766664" sparkle:version="10" sparkle:shortVersionString="1.5.0" type="application/octet-stream"/>
+        </item>
+        <item>
             <title>1.4.1</title>
             <pubDate>Sun, 20 Dec 2026 03:10:05 +0300</pubDate>
             <sparkle:version>9</sparkle:version>
